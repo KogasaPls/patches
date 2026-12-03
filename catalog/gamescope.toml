@@ -116,6 +116,26 @@ group = "variable-refresh"
 summary = "While variable refresh is active, Gamescope takes at most one queued FIFO frame per window in each refresh cycle."
 source = "src/vrr_fifo_latch.hpp"
 
+[patch.adaptive-sync-presentation-feedback]
+title = "Guest presentation timestamps under VRR"
+group = "presentation-feedback"
+summary = "When a frame becomes ready between timer ticks under variable refresh, Gamescope gives the guest a current presentation estimate and reports a refresh interval of zero."
+source = "src/steamcompmgr.cpp"
+symbol = "static void send_guest_presentation("
+
+[patch.source-frame-present-timing]
+title = "Presentation timing for generated frames"
+group = "presentation-feedback"
+summary = "A frame generator can give the Vulkan layer a relative target for each interpolated frame. Gamescope measures each target from the last application frame, so a sequence of generated frames shares one timing reference."
+source = "layer/gamescope_frame_generation.h"
+
+[patch.nested-producer-targets]
+title = "Scheduled presentation on nested Wayland"
+group = "presentation-feedback"
+summary = "When a producer supplies a presentation target, Gamescope uses the host's refresh feedback to hold the image until the appropriate refresh. A deferred FIFO image keeps its place only while the window still has a latch available for that refresh."
+source = "src/Utils/PresentTiming.h"
+symbol = "struct DeferredFifoLatch"
+
 [patch.nested-feedback-content-plane]
 title = "Content-plane feedback"
 group = "presentation-feedback"
@@ -123,11 +143,11 @@ summary = "Gamescope requests presentation feedback on the surface carrying the 
 source = "commit"
 
 [patch.nested-host-frame-log]
-title = "Host frame logging"
+title = "Guest and host frame logging"
 group = "presentation-feedback"
-summary = "Setting `GAMESCOPE_HOST_FRAME_LOG` writes submissions and host presentation results to a CSV file so frame intervals and submission-to-display latency can be measured."
+summary = "Gamescope records host submissions and presentation results in one CSV file and can record incoming guest frames in another. Matching frame IDs connect a guest buffer commit to the host presentation for timing analysis."
 source = "commit"
-switches = { "GAMESCOPE_HOST_FRAME_LOG" = "Write presentation timing to a new CSV file at the supplied path." }
+switches = { "GAMESCOPE_HOST_FRAME_LOG" = "Write host submission and presentation timing to a new CSV file at the supplied path.", "GAMESCOPE_GUEST_FRAME_LOG" = "Write guest buffer receipt times and frame IDs to a new CSV file at the supplied path." }
 
 [patch.presentation-feedback-cancel]
 title = "Feedback cancellation"
@@ -146,6 +166,13 @@ title = "Fullscreen tearing hints"
 group = "host-presentation-hints"
 summary = "For fullscreen frames, Gamescope forwards the client's tearing preference through `wp_tearing_control_v1`, allowing `--immediate-flips` to take effect on supporting Wayland hosts."
 source = "commit"
+
+[patch.child-framebuffer-lock]
+title = "Framebuffer references during a surface-tree repaint"
+group = "buffer-synchronization-and-reuse"
+summary = "Gamescope reuses the Wayland lock when a repaint takes or releases a client framebuffer reference. Other threads acquire the lock before touching the buffer, so repainting a child surface can proceed without locking the same mutex twice."
+source = "src/backend.cpp"
+symbol = "static void SetClientBufferHeld("
 
 [patch.nested-host-syncobj]
 title = "Explicit host synchronization"
