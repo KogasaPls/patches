@@ -24,11 +24,11 @@ Sway is a tiling Wayland compositor built on [wlroots](wlroots.md). It arranges 
 ### Moves and swaps
 
 - <a name="fullscreen-split-move-crash"></a>[Fullscreen split moves](https://github.com/KogasaPls/sway/commit/0c7be67caed0637103a3b0a1130704854fc0ea38): Keeps a workspace-fullscreen split container intact when moving it to an empty workspace instead of unwrapping it and crashing during arrangement. Uses [split normalization](#normalize-split-wrappers). Upstream: [sway#9306](https://github.com/swaywm/sway/pull/9306).
-  Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/a25f2acd8b9fa1c7ddf63a8aeb444cd8ef72277e).
+  Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/3b01f87384be2f260d78faa2d6f013a7871ba306).
 - <a name="floater-content-coords"></a>[Cross-output floating moves](https://github.com/KogasaPls/sway/commit/28c54e2b1c74bf46816a8c73431bc63e83baa1e8): Moves a floating window's content coordinates alongside its frame when moving between outputs so popups and later resizes use the new position. Upstream: [sway#9317](https://github.com/swaywm/sway/pull/9317).
-  Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/234b5c6eab71b89c8dd66b69b0f481b1375f3a15).
+  Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/f18149c29b8e8ed3763c89af27540dc449d53d35).
 - <a name="swap-scratchpad-child-crash"></a>[Hidden scratchpad swaps](https://github.com/KogasaPls/sway/commit/2d5b4d22c753f0f74bad92da3e68ffbe2402b834): Rejects `swap` commands targeting a child inside a hidden scratchpad container before Sway can dereference a missing workspace and crash. Upstream: [sway#9311](https://github.com/swaywm/sway/pull/9311).
-  Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/29700671fbd5cd674828626a989f5cd879f24204).
+  Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/b2a29367a2b4a21741abe62a361dae8968997c16).
 - <a name="fullscreen-output-scale"></a>[Fullscreen output scale](https://github.com/KogasaPls/sway/commit/f622e83b7bb0bb20d843377c10d3c8506e04ad2d): Sends the workspace output’s preferred scale to the fullscreen window even when an opaque child surface covers it, so the client can choose the right buffer scale.
   Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/ed7bd2c7b6ac13fcfb766995d6578e23a3dc1f0e).
 
@@ -39,11 +39,11 @@ A launcher or prompt can request exclusive keyboard focus through Wayland layer-
 - <a name="exclusive-layer-refocus"></a>[Exclusive-layer refocus](https://github.com/KogasaPls/sway/commit/82819726997f2d08c7aea3d67a35e31ac274c9c7): Leaves keyboard focus untouched when an exclusive layer already owns it instead of cycling focus on pointer motion, which could dismiss launchers such as `fuzzel`.
   Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/510a3d9dbfac7887a87b0a7a834ed5da1dc745bc).
 - <a name="layer-focus-transfer-guard"></a>[Layer focus handoff](https://github.com/KogasaPls/sway/commit/8eff582e6eb3d8749a77b7fa3acfb7b973183aad): Transfers keyboard focus to another layer on surface destruction only when both layers requested exclusive keyboard input, keeping non-interactive panels on other outputs from stealing focus from a launcher. Upstream: [sway#9262](https://github.com/swaywm/sway/pull/9262).
-  Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/eacd9b267d1ebd69f8dd2ed0c2168b9613dd099d).
+  Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/86bf5ef97280623ea924c25496b0c7285932ade4).
 - <a name="xwayland-or-focus-gate"></a>[Xwayland focus gate](https://github.com/KogasaPls/sway/commit/bf53ca9c606f626a07b75659244348939babf31a): Prevents a newly mapped X11 override-redirect window from taking keyboard focus away from another client or an exclusive layer; clicking the window still focuses it.
   Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/68ccefdc0f7194d0aa09530559466c3a27a486fb).
 - <a name="exclusive-layer-derived"></a>[Derived layer exclusivity](https://github.com/KogasaPls/sway/commit/a06e2746c50870c28ff9a9ac2dd75842f9e9fd86): Computes keyboard exclusivity directly from the focused layer so rearranging an unrelated output cannot clear it. Builds on the [Xwayland focus gate](#xwayland-or-focus-gate) and [exclusive-layer refocus](#exclusive-layer-refocus). Upstream: [sway#9262](https://github.com/swaywm/sway/pull/9262).
-  Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/1b7e0346fb415e161586b95f6e0c69bd82e8a3ae).
+  Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/fff6de8aabf6668bc7fbbf70c3580c928c29ebf8).
 - <a name="no-constraint-hint-warp"></a>[Pointer-constraint warp suppression](https://github.com/KogasaPls/sway/commit/ce8e8d92653940a5222486dc7bdef29eb7a3df6e): Extends `mouse_warping none` to ignore a client's suggested cursor position when releasing a pointer constraint.
   Available on a [standalone topic branch](https://github.com/KogasaPls/sway/tree/40fde3bba267c9aeb23f9fdd1e29d815be66228c).
 

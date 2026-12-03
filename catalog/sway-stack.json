@@ -21,17 +21,17 @@
       "depends": [
         "normalize-split-wrappers"
       ],
-      "topic": "a25f2acd8b9fa1c7ddf63a8aeb444cd8ef72277e"
+      "topic": "3b01f87384be2f260d78faa2d6f013a7871ba306"
     },
     {
       "name": "floater-content-coords",
       "commit": "28c54e2b1c74bf46816a8c73431bc63e83baa1e8",
-      "topic": "234b5c6eab71b89c8dd66b69b0f481b1375f3a15"
+      "topic": "f18149c29b8e8ed3763c89af27540dc449d53d35"
     },
     {
       "name": "swap-scratchpad-child-crash",
       "commit": "2d5b4d22c753f0f74bad92da3e68ffbe2402b834",
-      "topic": "29700671fbd5cd674828626a989f5cd879f24204"
+      "topic": "b2a29367a2b4a21741abe62a361dae8968997c16"
     },
     {
       "name": "xwayland-or-focus-gate",
@@ -51,7 +51,7 @@
     {
       "name": "layer-focus-transfer-guard",
       "commit": "8eff582e6eb3d8749a77b7fa3acfb7b973183aad",
-      "topic": "eacd9b267d1ebd69f8dd2ed0c2168b9613dd099d"
+      "topic": "86bf5ef97280623ea924c25496b0c7285932ade4"
     },
     {
       "name": "exclusive-layer-derived",
@@ -61,7 +61,7 @@
         "exclusive-layer-refocus",
         "layer-focus-transfer-guard"
       ],
-      "topic": "1b7e0346fb415e161586b95f6e0c69bd82e8a3ae"
+      "topic": "fff6de8aabf6668bc7fbbf70c3580c928c29ebf8"
     },
     {
       "name": "vrr-cursor-pacing",
@@ -87,6 +87,7 @@
     {
       "name": "commit-timing",
       "commit": "cdcfe6c91ae55ee2c327d883161b78780eeae97a",
+      "depends": [],
       "topic": "e0fa1ccaddb9a07850ff6970285c866833a6785b"
     },
     {
