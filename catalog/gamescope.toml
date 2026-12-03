@@ -103,6 +103,7 @@ title = "Host clipboard and automation"
 title = "Build and tests"
 
 [patch.adaptive-sync-launch-tag]
+topic = true
 title = "Per-launch adaptive sync"
 group = "variable-refresh"
 summary = "With `--adaptive-sync`, Gamescope tags its outer Wayland window when creating it so a host supporting toplevel tagging can match the `adaptive-sync` tag in a [per-window VRR rule](../features/adaptive-sync.md)."
@@ -111,12 +112,14 @@ symbol = "xdg_toplevel_tag_manager_v1_set_toplevel_tag("
 switches = { "--adaptive-sync" = "Send the launch tag when the host supports toplevel tagging." }
 
 [patch.adaptive-sync-fifo-cap]
+topic = true
 title = "FIFO frame pacing"
 group = "variable-refresh"
 summary = "While variable refresh is active, Gamescope takes at most one queued FIFO frame per window in each refresh cycle."
 source = "src/vrr_fifo_latch.hpp"
 
 [patch.adaptive-sync-presentation-feedback]
+topic = true
 title = "Guest presentation timestamps under VRR"
 group = "presentation-feedback"
 summary = "When a frame becomes ready between timer ticks under variable refresh, Gamescope gives the guest a current presentation estimate and reports a refresh interval of zero."
@@ -124,12 +127,14 @@ source = "src/steamcompmgr.cpp"
 symbol = "static void send_guest_presentation("
 
 [patch.source-frame-present-timing]
+topic = true
 title = "Presentation timing for generated frames"
 group = "presentation-feedback"
 summary = "A frame generator can give the Vulkan layer a relative target for each interpolated frame. Gamescope measures each target from the last application frame, so a sequence of generated frames shares one timing reference."
 source = "layer/gamescope_frame_generation.h"
 
 [patch.nested-producer-targets]
+topic = true
 title = "Scheduled presentation on nested Wayland"
 group = "presentation-feedback"
 summary = "When a producer supplies a presentation target, Gamescope uses the host's refresh feedback to hold the image until the appropriate refresh. A deferred FIFO image keeps its place only while the window still has a latch available for that refresh."
@@ -137,12 +142,14 @@ source = "src/Utils/PresentTiming.h"
 symbol = "struct DeferredFifoLatch"
 
 [patch.nested-feedback-content-plane]
+topic = true
 title = "Content-plane feedback"
 group = "presentation-feedback"
 summary = "Gamescope requests presentation feedback on the surface carrying the game image, so upscaled and letterboxed games still receive timestamps and adaptive-sync reports when the image is not on the outer window's main surface."
 source = "commit"
 
 [patch.nested-host-frame-log]
+topic = true
 title = "Guest and host frame logging"
 group = "presentation-feedback"
 summary = "Gamescope records host submissions and presentation results in one CSV file and can record incoming guest frames in another. Matching frame IDs connect a guest buffer commit to the host presentation for timing analysis."
@@ -150,24 +157,28 @@ source = "commit"
 switches = { "GAMESCOPE_HOST_FRAME_LOG" = "Write host submission and presentation timing to a new CSV file at the supplied path.", "GAMESCOPE_GUEST_FRAME_LOG" = "Write guest buffer receipt times and frame IDs to a new CSV file at the supplied path." }
 
 [patch.presentation-feedback-cancel]
+topic = true
 title = "Feedback cancellation"
 group = "presentation-feedback"
 summary = "Destroying a plane cancels its outstanding Wayland presentation-feedback requests so late callbacks cannot access freed memory."
 source = "commit"
 
 [patch.content-type]
+topic = true
 title = "Game content type"
 group = "host-presentation-hints"
 summary = "Gamescope marks its outer window as game content through `wp_content_type_v1` so the host desktop can use that hint when choosing scheduling or refresh policy."
 source = "commit"
 
 [patch.tearing-hints]
+topic = true
 title = "Fullscreen tearing hints"
 group = "host-presentation-hints"
 summary = "For fullscreen frames, Gamescope forwards the client's tearing preference through `wp_tearing_control_v1`, allowing `--immediate-flips` to take effect on supporting Wayland hosts."
 source = "commit"
 
 [patch.child-framebuffer-lock]
+topic = true
 title = "Framebuffer references during a surface-tree repaint"
 group = "buffer-synchronization-and-reuse"
 summary = "Gamescope reuses the Wayland lock when a repaint takes or releases a client framebuffer reference. Other threads acquire the lock before touching the buffer, so repainting a child surface can proceed without locking the same mutex twice."
@@ -175,6 +186,7 @@ source = "src/backend.cpp"
 symbol = "static void SetClientBufferHeld("
 
 [patch.nested-host-syncobj]
+topic = true
 title = "Explicit host synchronization"
 group = "buffer-synchronization-and-reuse"
 summary = "On hosts supporting DRM synchronization objects, Gamescope passes per-frame acquire and release points that mark when the host can read the buffer and when Gamescope can reuse it."
@@ -182,6 +194,7 @@ source = "commit"
 switches = { "wayland_explicit_sync" = "Use host DRM synchronization objects when available. Enabled by default." }
 
 [patch.output-ring-gate]
+topic = true
 title = "Output buffer backpressure"
 group = "buffer-synchronization-and-reuse"
 summary = "If the host still holds every composited output buffer, Gamescope skips rendering a new composited frame so it does not overwrite an image the host is still displaying."
@@ -189,83 +202,95 @@ source = "src/output_ring.hpp"
 switches = { "wayland_output_ring_backpressure=0" = "Allow reuse when the host holds every output buffer." }
 
 [patch.nested-scanout-feedback]
+topic = true
 title = "Scanout format feedback"
 group = "direct-scanout-and-compositing"
 summary = "The client supplying the visible buffer receives the host's per-surface scanout formats so it can allocate images eligible for direct scanout."
 source = "src/dmabuf_feedback_helpers.hpp"
 
 [patch.modifier-max-extent]
+topic = true
 title = "Format modifier size checks"
 group = "direct-scanout-and-compositing"
 summary = "Before allocating a scanout buffer, Gamescope checks the Vulkan image size limit for each DRM format modifier and skips modifiers too small for the requested dimensions."
-provenance = "Adapts [njdom24's PR #2049](https://github.com/ValveSoftware/gamescope/pull/2049)."
+relations = { "Adapted from" = "[njdom24's PR #2049](https://github.com/ValveSoftware/gamescope/pull/2049)" }
 source = "src/rendervulkan.cpp"
 symbol = "imageInfo.extent.width > formatProps.maxExtent.width"
 
 [patch.null-fb-present]
+topic = true
 title = "Framebuffer fallback"
 group = "direct-scanout-and-compositing"
 summary = "Gamescope composites layers that lack a backend framebuffer and handles their textures safely when they reach the presentation path."
 source = "commit"
 
 [patch.rendervulkan-private-booleans]
+topic = true
 title = "Mesa image import"
 group = "vulkan-compatibility"
 summary = "Gamescope matches Mesa's private window-system integration (WSI) structure layout so the driver reads initialized synchronization and scanout flags when importing images."
-provenance = "Based on [HansKristian-Work's PR #2247](https://github.com/ValveSoftware/gamescope/pull/2247)."
+relations = { "Based on" = "[HansKristian-Work's PR #2247](https://github.com/ValveSoftware/gamescope/pull/2247)" }
 source = "commit"
 
 [patch.wsi-flagged-queues]
+topic = true
 title = "Vulkan queue dispatch"
 group = "vulkan-compatibility"
 summary = "The Vulkan WSI layer registers and tears down queues created with flags so clients keep a valid dispatch table on their first presentation."
-provenance = "Backports [briansperling's vkroots PR #17](https://github.com/Joshua-Ashton/vkroots/pull/17)."
+relations = { "Backported from" = "[briansperling's vkroots PR #17](https://github.com/Joshua-Ashton/vkroots/pull/17)" }
 source = "commit"
 
 [patch.color-manager-gate]
+topic = true
 title = "Host color capabilities"
 group = "display-color-and-hdr"
 summary = "Gamescope checks the host's advertised color-management features individually so nested HDR works on desktops implementing only the subset Gamescope needs."
 source = "commit"
-topic = true
 
 [patch.hdr-offer-from-host]
+topic = true
 title = "HDR10 for Vulkan and DXVK"
 group = "display-color-and-hdr"
 summary = "When HDR is enabled and the host accepts HDR10, Gamescope offers HDR10 to Vulkan and DXVK clients even if the host initially prefers SDR."
 source = "src/hdr_client_offer.hpp"
 
 [patch.content-driven-hdr]
+topic = true
 title = "Content-driven HDR"
 group = "display-color-and-hdr"
 summary = "Nested Wayland output follows the content's HDR state and requests a fresh frame when the transfer function changes."
 source = "commit"
 
 [patch.image-description-ready]
+topic = true
 title = "Image description readiness"
 group = "display-color-and-hdr"
 summary = "Gamescope waits for the host to accept a Wayland color description before using it and continues presenting if the host rejects it."
 source = "commit"
 
 [patch.image-description-leak]
+topic = true
 title = "Image description cleanup"
 group = "display-color-and-hdr"
 summary = "Destroying a Wayland plane releases its current color image description."
 source = "commit"
 
 [patch.atomic-output-globals]
+topic = true
 title = "Atomic output state"
 group = "display-color-and-hdr"
 summary = "The input, capture, and display-timing threads read output dimensions, refresh rate, and HDR state atomically as those values change."
 source = "commit"
 
 [patch.pipewire-capture-pacing]
+topic = true
 title = "PipeWire capture pacing"
 group = "recording-and-screenshots"
 summary = "PipeWire capture follows the recording client's negotiated frame rate independently of the display refresh rate."
 source = "src/pipewire_capture_pacing.hpp"
 
 [patch.pipewire-capture-limits]
+topic = true
 title = "Capture size and rate limits"
 group = "recording-and-screenshots"
 summary = "The `--pipewire-capture-size` and `--pipewire-capture-fps` options cap the stream's dimensions and frame rate while the game keeps its own display resolution and refresh rate."
@@ -273,6 +298,7 @@ source = "commit"
 switches = { "--pipewire-capture-size WIDTHxHEIGHT" = "Bound the capture size while preserving aspect ratio.", "--pipewire-capture-fps FPS" = "Cap capture cadence independently of display refresh." }
 
 [patch.capture-tonemap]
+topic = true
 title = "HDR capture tone mapping"
 group = "recording-and-screenshots"
 summary = "For HDR content, console variables set the SDR white level and BT.2390 highlight roll-off used in PipeWire recordings and screenshots."
@@ -280,6 +306,7 @@ source = "commit"
 switches = { "capture_sdr_white_nits" = "Set the luminance mapped to white. The default is 500 nits.", "capture_hdr_peak_nits" = "Set the source peak for BT.2390 highlight roll-off. Zero disables roll-off.", "capture_tonemap_operator" = "Choose luma (1), independent channels (2), or maximum channel (3, the default)." }
 
 [patch.pipewire-device-local]
+topic = true
 title = "Device-local capture buffers"
 group = "pipewire-buffers-and-streams"
 summary = "With `gamescope_pipewire_device_local=1`, direct PipeWire DMA-BUF capture prefers GPU-local textures and falls back to host-visible memory when needed."
@@ -287,32 +314,37 @@ source = "src/pipewire_device_local.hpp"
 switches = { "gamescope_pipewire_device_local=1" = "Prefer device-local memory for DMA-BUF capture in builds with scripting support." }
 
 [patch.pipewire-async-capture]
+topic = true
 title = "Asynchronous capture"
 group = "pipewire-buffers-and-streams"
 summary = "The PipeWire worker publishes completed capture frames asynchronously so Gamescope can keep processing display events while the GPU finishes the copy."
 source = "commit"
 
 [patch.pipewire-failed-buffers]
+topic = true
 title = "Capture buffer validation"
 group = "pipewire-buffers-and-streams"
 summary = "If an individual capture buffer fails to initialize, Gamescope withholds it so the stream can continue using the remaining buffers."
-provenance = "Adapts [Danielslay86's PR #2460](https://github.com/ValveSoftware/gamescope/pull/2460)."
+relations = { "Adapted from" = "[Danielslay86's PR #2460](https://github.com/ValveSoftware/gamescope/pull/2460)" }
 source = "commit"
 
 [patch.pipewire-reconnect]
+topic = true
 title = "Stream reconnection"
 group = "pipewire-buffers-and-streams"
 summary = "When a PipeWire stream fails or is removed, Gamescope recreates it under the original node name so consumers looking it up by name can reconnect."
-provenance = "Adapts [unsound-mint's PR #2522](https://github.com/ValveSoftware/gamescope/pull/2522)."
+relations = { "Adapted from" = "[unsound-mint's PR #2522](https://github.com/ValveSoftware/gamescope/pull/2522)" }
 source = "commit"
 
 [patch.pipewire-shutdown]
+topic = true
 title = "Stream shutdown"
 group = "pipewire-buffers-and-streams"
 summary = "Gamescope stops the PipeWire thread before tearing down the backend so a late format renegotiation cannot touch a destroyed backend."
 source = "commit"
 
 [patch.track-app-size]
+topic = true
 title = "Window size tracking"
 group = "the-outer-window"
 summary = "With `--track-app-size`, the floating outer window resizes to match the focused client window (implying `--max-scale 1`)."
@@ -320,43 +352,50 @@ source = "commit"
 switches = { "--track-app-size" = "Follow the focused app's window size.", "track_app_size_debug=1" = "Log viewport changes." }
 
 [patch.keep-toplevel-mapped]
+topic = true
 title = "Launcher handoff"
 group = "the-outer-window"
 summary = "Gamescope keeps its outer window mapped with a black frame when no client window is focused, preserving its tile in a tiling desktop between a launcher closing and the game opening."
 source = "commit"
 
 [patch.fullscreen-null-connector]
+topic = true
 title = "Fullscreen shortcut guard"
 group = "the-outer-window"
 summary = "After an output connector is destroyed, Gamescope ignores fullscreen shortcuts for it instead of crashing on the input thread."
 source = "commit"
 
 [patch.ewmh-maximize-desktop]
+topic = true
 title = "X11 maximization"
 group = "client-windows"
 summary = "Maximized X11 desktop windows fill the output even when they supply size hints and have no Gamescope app ID."
-provenance = "Carries the desktop-window part of [eerii's PR #2533](https://github.com/ValveSoftware/gamescope/pull/2533)."
+relations = { "Desktop-window changes from" = "[eerii's PR #2533](https://github.com/ValveSoftware/gamescope/pull/2533)" }
 source = "commit"
 
 [patch.subsurface-scale]
+topic = true
 title = "Fractional-scale positioning"
 group = "client-windows"
 summary = "Fractional-scale coordinate conversion preserves negative subsurface positions so layers extending above or left of the output stay in place."
 source = "commit"
 
 [patch.icon-validation]
+topic = true
 title = "X11 icon validation"
 group = "client-windows"
 summary = "Gamescope validates X11 window-icon records before reading them and chooses the largest valid icon within the size limit."
 source = "commit"
 
 [patch.format32-long]
+topic = true
 title = "X11 property encoding"
 group = "client-windows"
 summary = "Format-32 X11 properties are passed to Xlib as arrays of `long`, fixing element spacing and out-of-bounds scalar reads on 64-bit Linux (LP64)."
 source = "commit"
 
 [patch.exit-when-empty]
+topic = true
 title = "Empty-window timeout"
 group = "process-lifetime"
 summary = "With `--exit-when-empty`, Gamescope starts a grace period once the last displayable window closes and exits if none returns, even when a launcher leaves helper processes running."
@@ -364,72 +403,78 @@ source = "commit"
 switches = { "--exit-when-empty[=seconds]" = "Set the grace period after the last window closes. The default with the option enabled is 30 seconds." }
 
 [patch.proc-stat-parse]
+topic = true
 title = "Child process tracking"
 group = "process-lifetime"
 summary = "Process tracking handles executable names containing spaces or parentheses and distinguishes zombie processes from multithreaded processes still running."
-provenance = "Uses part of [connormclaud's PR #2498](https://github.com/ValveSoftware/gamescope/pull/2498/files)."
+relations = { "Partially adapted from" = "[connormclaud's PR #2498](https://github.com/ValveSoftware/gamescope/pull/2498/files)" }
 source = "commit"
 
 [patch.ordered-shutdown]
+topic = true
 title = "Ordered shutdown"
 group = "process-lifetime"
 summary = "On shutdown, Gamescope asks launched processes to exit while Xwayland is still running; a timeout or a second termination signal forces immediate exit."
-provenance = "Adapts [connormclaud's PR #2498](https://github.com/ValveSoftware/gamescope/pull/2498/files)."
+relations = { "Adapted from" = "[connormclaud's PR #2498](https://github.com/ValveSoftware/gamescope/pull/2498/files)" }
 source = "commit"
-topic = true
 switches = { "shutdown_grace_period_ms=<ms>" = "Set the shutdown grace period in milliseconds. The default is 10000 and zero exits immediately." }
 
 [patch.wayland-error-shutdown]
+topic = true
 title = "Host disconnect handling"
 group = "process-lifetime"
 summary = "If the host Wayland connection drops, Gamescope starts an orderly shutdown and releases host-held buffers so clients can keep presenting during the grace period."
-provenance = "Adapts [adamsjo95's PR #2393](https://github.com/ValveSoftware/gamescope/pull/2393)."
+relations = { "Adapted from" = "[adamsjo95's PR #2393](https://github.com/ValveSoftware/gamescope/pull/2393)" }
 source = "commit"
 
 [patch.held-button-focus]
+topic = true
 title = "Pointer focus during drags"
 group = "keyboard-and-pointer-events"
 summary = "The surface that receives a button press keeps pointer focus until the last held button is released, so drags and popups receive their matching release event."
 source = "commit"
 
 [patch.pointer-focus-churn]
+topic = true
 title = "Input focus recovery"
 group = "keyboard-and-pointer-events"
 summary = "Gamescope keeps relative pointer motion flowing across host lock changes and releases any held buttons or keys when input focus leaves."
 source = "commit"
 
 [patch.modifier-forwarding]
+topic = true
 title = "Keyboard modifier translation"
 group = "keyboard-and-pointer-events"
 summary = "Gamescope matches keyboard modifiers and layouts by name when the host and nested keymaps assign them different numeric indexes."
-provenance = "Extends [bjornmp's PR #2273](https://github.com/ValveSoftware/gamescope/pull/2273)."
+relations = { "Extends" = "[bjornmp's PR #2273](https://github.com/ValveSoftware/gamescope/pull/2273)" }
 source = "commit"
-topic = true
 
 [patch.wayland-client-buffer]
+topic = true
 title = "Wayland event buffering"
 group = "keyboard-and-pointer-events"
 summary = "The Wayland event buffer can grow during input bursts so a temporarily busy Xwayland client stays connected (requires Wayland 1.23)."
-provenance = "Similar changes landed in [Sway #8532](https://github.com/swaywm/sway/pull/8532) and [labwc #3400](https://github.com/labwc/labwc/pull/3400/files)."
+relations = { "Similar changes landed in" = "[Sway #8532](https://github.com/swaywm/sway/pull/8532) and [labwc #3400](https://github.com/labwc/labwc/pull/3400/files)" }
 source = "src/wlserver.cpp"
 symbol = "wl_display_set_default_max_buffer_size("
 
 [patch.cursor-surface-scale]
+topic = true
 title = "Fractional cursor scaling"
 group = "cursor-scaling-and-confinement"
 summary = "At fractional scales, Gamescope scales the host cursor and hotspot together, reuses the cursor surface, and retains each cursor buffer until the host releases it."
-provenance = "Adapts [connormclaud's PR #2441](https://github.com/ValveSoftware/gamescope/pull/2441)."
+relations = { "Adapted from" = "[connormclaud's PR #2441](https://github.com/ValveSoftware/gamescope/pull/2441)" }
 source = "commit"
-topic = true
 
 [patch.confine-region]
+topic = true
 title = "Pointer confinement regions"
 group = "cursor-scaling-and-confinement"
 summary = "Pointer confinement ignores empty regions and clamps the pointer to a valid point when confinement starts or motion begins outside the region."
 source = "commit"
-topic = true
 
 [patch.confine-forced-grab]
+topic = true
 title = "Visible cursor confinement"
 group = "cursor-scaling-and-confinement"
 summary = "On Wayland, `--force-grab-cursor` confines a visible cursor to the nested window and locks it only for relative input, leaving the host free to draw the visible cursor on its own hardware plane."
@@ -437,12 +482,14 @@ source = "commit"
 switches = { "--force-grab-cursor" = "Confine the host pointer in visible-cursor mode and lock it in relative mode." }
 
 [patch.host-selection-sync]
+topic = true
 title = "Clipboard and primary selection"
 group = "host-clipboard-and-automation"
 summary = "Host applications and nested clients share clipboard and primary-selection text through Wayland data control (requires `wayland-protocols` 1.39 or newer at build time)."
 source = "src/Backends/WaylandSelection.cpp"
 
 [patch.host-xtest-mouse]
+topic = true
 title = "Host XTEST input"
 group = "host-clipboard-and-automation"
 summary = "An experimental XTEST bridge forwards relative motion and key events from host XTEST clients while Gamescope is focused. Enable it at startup with `GAMESCOPE_WAYLAND_XTEST_MOUSE=1` (requires XTEST, RECORD, and XI2)."
@@ -450,13 +497,15 @@ source = "src/Backends/HostXTestInput.hpp"
 switches = { "GAMESCOPE_WAYLAND_XTEST_MOUSE=1" = "Enable the XTEST input bridge at startup." }
 
 [patch.fast-math-scope]
+topic = true
 title = "Fast-math compiler scope"
 group = "build-and-tests"
 summary = "The build restricts fast-math compiler flags to the color lookup-table code so the rest of the compositor and renderer keep standard IEEE floating-point behavior."
-provenance = "Adapts [sharkautarch's PR #1494](https://github.com/ValveSoftware/gamescope/pull/1494)."
+relations = { "Adapted from" = "[sharkautarch's PR #1494](https://github.com/ValveSoftware/gamescope/pull/1494)" }
 source = "commit"
 
 [patch.patch-tests]
+topic = true
 title = "Meson patch tests"
 group = "build-and-tests"
 summary = "Meson builds downstream helper tests as a separate target and runs the linked Gamescope binary with `--version` to catch startup failures."
