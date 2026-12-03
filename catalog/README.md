@@ -1,59 +1,68 @@
-# Refreshing the Gamescope catalog
+# Refreshing a project catalog
 
-[projects/gamescope.md](../projects/gamescope.md) is generated from two files in this directory:
+Run `patch-stack catalog` from the collection root. Each project has an editorial catalog in `catalog/PROJECT.toml`, a Git snapshot in `catalog/PROJECT-stack.json`, and a generated page in `projects/PROJECT.md`. The snapshot pins the upstream base, stack tip, patch commits, dependencies, and any selected topic commits or source lines.
 
-- [gamescope.toml](gamescope.toml): section and group layout, legacy heading aliases, and editorial titles, summaries, switch descriptions, and provenance notes.
-- [gamescope-stack.json](gamescope-stack.json): upstream base, stack tip, patch order, dependencies, switch names, standalone topic commits, and source line pins derived from Git.
-
-Run the renderer from the repository root with Python 3.11 or newer. Previewing and checking the committed page work offline:
+For an editorial change, edit the TOML, preview the page, then write and check it locally.
 
 ```sh
-python3 tools/render-gamescope.py
-python3 tools/render-gamescope.py --check
+PROJECT=gamescope
+patch-stack catalog "$PROJECT"
+patch-stack catalog "$PROJECT" --write
+patch-stack catalog "$PROJECT" --check
+python3 tools/check-links.py
 ```
 
-After editing [gamescope.toml](gamescope.toml), regenerate the page with:
+## Adding a project
 
-```sh
-python3 tools/render-gamescope.py --write
+A flat catalog needs a project table and one entry per patch. The entry key is the patch name derived from its subject or set by its `Patch-Name` trailer. For example, a project with one patch could use this layout.
+
+```toml
+[project]
+title = "Example"
+intro = "Example manages display outputs."
+fork = "https://github.com/OWNER/example"
+upstream-commit = "https://github.com/UPSTREAM/example/commit/{sha}"
+
+[patch.keep-output-scale]
+title = "Output scale"
+summary = "Keeps the configured scale when an output reconnects."
 ```
 
-## Entry format in `gamescope.toml`
+| Table | Fields and purpose |
+| --- | --- |
+| `[project]` | `title`, `intro`, fork URL, and `upstream-commit` URL template with a `{sha}` placeholder. Optional `source-note` appears under Source. See [Gamescope](gamescope.toml) for switch categories and legacy anchors. |
+| `[section.<slug>]` | `title`, table-row `description`, ordered `groups`, optional introductory `summary` and legacy `aliases`. |
+| `[group.<slug>]` | `title`, optional `summary` and `aliases`. A group sharing its section's slug uses the section heading. |
+| `[patch.<name>]` | `title`, `summary`, and a `group` for grouped catalogs. Optional `aliases` preserve old fragment links. Set `topic = true` for a published standalone branch. `source` defaults to a commit link or can name a repository-relative path. An optional `symbol` pins a unique line. `switches` and `provenance` supply reviewed public text. |
+| `[retired.<name>]` | `summary` and optional active `replacement`, preserving the old anchor under Retired patches. |
 
-Each section lists its patch groups in reading order, and each patch belongs to one group under its published `Patch-Name` trailer.
-
-| Table | Fields | Notes |
-| --- | --- | --- |
-| `[section.<slug>]` | `title`, `description`, `groups`, optional `aliases` | Defines a top-level topic table row and `##` section. `aliases` preserves old `#fragment` slugs. |
-| `[group.<slug>]` | `title`, optional `summary`, optional `aliases` | Defines a `###` subgroup within its section (omitted when the group slug matches the section slug). |
-| `[patch.<name>]` | `title`, `group`, `summary`, `source`, optional `symbol`, `topic`, `switches`, `provenance` | `source` is `"commit"` or a repository-relative file path; `symbol` pins a unique line in that file across rebases. Set `topic = true` when a `topic/<name>` branch is published. |
-| `[retired.<name>]` | `summary`, optional `replacement` | Preserves the `#<name>` anchor under `### Retired patches` after a patch leaves the stack, optionally linking to an active `replacement` patch. |
-
-Use a repository-relative file path for `source` instead of `"commit"` when surrounding commit messages or test fixtures describe a private local setup.
+Use a reviewed file path for the source link when a commit message or test fixture describes private local setup.
 
 <a name="refresh-the-public-source-range"></a>
 ## Refreshing the public source range
 
-After pushing an updated `patched/full-stack` (and any `topic/*` branches), fetch the published fork and upstream Gamescope so their merge base identifies the stack's upstream base:
+After publishing the stack and its standalone topics, select the fork and upstream for the project. Set `UPSTREAM_BRANCH` to the upstream branch used as the stack base.
 
 ```sh
+PROJECT=gamescope
+FORK_URL=https://github.com/KogasaPls/gamescope.git
+UPSTREAM_URL=https://github.com/ValveSoftware/gamescope.git
+UPSTREAM_BRANCH=master
+
 source_repo=$(mktemp -d)
-git clone --quiet --bare https://github.com/KogasaPls/gamescope.git "$source_repo"
-git -C "$source_repo" fetch --quiet --no-tags https://github.com/ValveSoftware/gamescope.git refs/heads/master:refs/remotes/upstream/master
+git clone --quiet --bare "$FORK_URL" "$source_repo"
+git -C "$source_repo" fetch --quiet --no-tags "$UPSTREAM_URL" \
+    "refs/heads/$UPSTREAM_BRANCH:refs/remotes/upstream/$UPSTREAM_BRANCH"
 tip=$(git -C "$source_repo" rev-parse patched/full-stack)
-base=$(git -C "$source_repo" merge-base refs/remotes/upstream/master "$tip")
-python3 tools/render-gamescope.py --source "$source_repo" --refresh "$base" "$tip"
+base=$(git -C "$source_repo" merge-base "refs/remotes/upstream/$UPSTREAM_BRANCH" "$tip")
+patch-stack catalog "$PROJECT" --source "$source_repo" --refresh "$base" "$tip"
 ```
 
-The refresh preview verifies that `tip` matches the public `patched/full-stack` branch and that each `topic = true` branch matches the `git patch-id` sequence of its patch and prerequisite closure (standalone topics may start from an older upstream base). When the range changes, run the printed `git range-diff` command in your checkout to inspect modified commits, switch trailers, source paths, and provenance links, and update [gamescope.toml](gamescope.toml) for any added or retired patches.
-
-Once the preview looks right, write the updated snapshot and catalog page together and verify them against the same checkout:
+The preview checks the public stack tip and verifies each selected topic against the patch and its prerequisites. When the range changes, inspect the printed `git range-diff` in a checkout containing both ranges. Review new or retired entries, switches, source paths, and provenance. Pass `--previous FILE` to check an earlier page's patch anchors during migration.
 
 ```sh
-python3 tools/render-gamescope.py --source "$source_repo" --refresh "$base" "$tip" --write
-python3 tools/render-gamescope.py --source "$source_repo" --check
+patch-stack catalog "$PROJECT" --source "$source_repo" --refresh "$base" "$tip" --write
+patch-stack catalog "$PROJECT" --source "$source_repo" --check
 python3 tools/check-links.py
-git diff -- catalog/ projects/gamescope.md
+git diff -- catalog/ "projects/$PROJECT.md"
 ```
-
-Pass `--previous FILE` if you also want to verify that every anchor from an earlier copy of the page still resolves.
