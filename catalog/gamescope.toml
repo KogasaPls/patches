@@ -1,3 +1,15 @@
+[project]
+title = "Gamescope"
+intro = "Gamescope is Valve's game compositor. In nested Wayland mode, a game presents frames to Gamescope, and Gamescope presents them in a window managed by the host desktop."
+fork = "https://github.com/KogasaPls/gamescope"
+upstream-commit = "https://github.com/ValveSoftware/gamescope/commit/{sha}"
+switch-categories = [
+  { title = "Launch options", prefix = "-" },
+  { title = "Environment variables", prefix = ["GAMESCOPE_", "gamescope_"] },
+  { title = "Console variables", replace-first-equals = true },
+]
+anchors = { title = ["patches-in-this-fork"], topics = ["index", "bug-fixes"], switches = ["new-options"] }
+
 # Entries are keyed by the public Patch-Name. The Git snapshot supplies stack order and dependencies.
 
 [section.frame-timing]
