@@ -85,7 +85,7 @@ title = "Hardware cursors"
 [patch.prescaled-cursor-buffer]
 title = "Pre-scaled cursor dimensions"
 group = "hardware-cursors"
-summary = "Keeps a cursor buffer's exact pixel dimensions when fractional scaling would otherwise round them off by a pixel, allowing the hardware cursor plane to scan out the buffer without resampling."
+summary = "Keeps a cursor buffer's exact pixel dimensions when fractional scaling would otherwise round them off by a pixel. Fixes a 64px cursor at 1.5x scale being scaled to 65 logical pixels, too large for `amdgpu`'s cursor plane hence preventing direct scanout."
 
 [patch.disabled-cursor-plane]
 title = "Disabled cursor-plane omission"
