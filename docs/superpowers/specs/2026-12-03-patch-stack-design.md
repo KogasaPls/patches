@@ -24,7 +24,7 @@ The Sway page has drifted: local `patched/full-stack` carries three patches the 
 - One installed command, `patch-stack`, in a new repository `~/git/patch-stack`, that owns the trailer specification and replaces every script in the table above.
 - The same workflow for every project: rebase the fork branch, `patch-stack regen`, `patch-stack topics`, refresh the catalog page.
 - Generated pages for all three projects in this repository, from catalog data here and pins read from each published fork.
-- Adding a project requires a package config file, a catalog TOML file, and `Patch-Name` trailers on the fork's commits.
+- Adding a project requires a package config file and a catalog TOML file. No commit trailers are required.
 
 ## Non-goals
 
@@ -48,12 +48,15 @@ Three placements were considered: all tooling in this documentation repository, 
 
 The specification lives in `~/git/patch-stack/TRAILERS.md`. Every rule below is checked by `patch-stack check`, which `regen` and `topics` run first.
 
-**Required on every stack commit:** exactly one `Patch-Name`, a lowercase slug matching `[a-z0-9]+(-[a-z0-9]+)*`, unique within the stack. It names the topic branch, the page anchor, and the catalog entry.
+No trailer is required. Each patch has a name, which keys the topic branch, the page anchor, the catalog entry, and `Patch-Depends` references. The name is derived from the commit subject: lowercase it, replace each run of characters outside `[a-z0-9]` with `-`, and strip leading and trailing `-`. For example, `scene: add wlr_scene_output_content_changed()` becomes `scene-add-wlr-scene-output-content-changed`. An optional `Patch-Name` trailer (at most one) overrides the derived name, and must itself match `[a-z0-9]+(-[a-z0-9]+)*`. Two patches with the same name are an error that asks for a `Patch-Name` on one of them.
 
-**Optional, each enabling a feature when present:**
+Rewording a subject renames the patch. Renames fail loudly rather than silently: `catalog` reports the new name as missing an entry and the old name as a removed anchor, and the fix is either a `Patch-Name` trailer that keeps the old name or a `[retired.*]` entry or patch `aliases` entry that preserves the old anchor.
+
+**Optional trailers, each enabling a feature when present:**
 
 | Trailer | Cardinality | Enables |
 | --- | --- | --- |
+| `Patch-Name` | at most one | overrides the derived name |
 | `Patch-Depends` | at most one, comma-separated earlier names | topic closures, `depmap`, prerequisite tables on the page |
 | `Patch-Kind` | at most one | kind validation and tier ordering, when the project config lists `kinds` |
 | `Patch-Switch` | repeatable, `<switch>: <effect>` | runtime-switch table; the catalog must review the switch names |
@@ -127,7 +130,8 @@ The minimum catalog entry for a patch is `title` and `summary`. Every other part
 
 - **Sections and groups:** When a catalog defines no `[section.*]`, the page has a flat `## Patches` list in stack order, with no topic table.
 - **`source`:** defaults to `"commit"`.
-- **`symbol`, `provenance`, `switches`, `aliases`, `[retired.*]`:** as today.
+- **`symbol`, `provenance`, `switches`, `[retired.*]`:** as today.
+- **`aliases`:** as today on sections and groups, and newly allowed on patch entries, where each alias renders as an extra anchor before the entry. This keeps an old anchor resolving when a patch's name changes without retiring it.
 - **Tables:** the prerequisite table appears only if some patch has `Patch-Depends`, and the switch table only if some patch has `Patch-Switch`.
 
 The snapshot's `kind` field is recorded only when the trailer exists.
@@ -141,13 +145,12 @@ Entry links are consistent across projects. The title links to the pinned commit
 1. Build `patch-stack` with tests ported from `test/patch-maintenance.sh` and `test/stack-tools.sh` (fixture repositories created in temporary directories, no network).
 2. **Gamescope:** add `patch-stack.toml`, remove its six scripts, confirm `regen` (without `--write`) reports changes only to patch `Subject:` lines and checksum entries, and port the catalog with `[project]`. `patch-stack catalog gamescope --check` must reproduce today's `projects/gamescope.md` byte for byte.
 3. **Sway:** add `patch-stack.toml` and a `pkgver` script, remove its scripts, confirm changes only to patch `Subject:` lines and checksum entries, write `catalog/sway.toml` from the hand-written page (keeping every anchor), add entries for the three uncatalogued patches, and generate the page with `--previous` set to the hand-written page.
-4. **wlroots:** add `Patch-Name` trailers to its 13 commits using the existing page anchors as names (`explicit-buffer-acquires`, ...), with `Patch-Depends` where order matters. Then push the rewritten `patched/full-stack` to the fork, regenerate the package with `strict-apply = true` (patch files change only in their commit message text), write `catalog/wlroots.toml`, and generate the page with `--previous`.
+4. **wlroots:** the fork's commits stay unchanged; patches take derived names. Add `patch-stack.toml` with `strict-apply = true` and `topics = false`, remove `regen-patches.py`, and confirm `regen` reports changes only to patch `Subject:` lines and checksum entries. Write `catalog/wlroots.toml` keyed by the derived names, with each existing page anchor (`explicit-buffer-acquires`, ...) kept as a patch alias, and generate the page with `--previous`.
 5. Run `tools/check-links.py`.
 
-Each step is a separate commit in its repository. Rewriting and force-pushing the wlroots fork branch is confirmed with the user before it happens.
+Each step is a separate commit in its repository. No fork history is rewritten.
 
 ## Left to the builder
 
 - Internal module layout of `patch-stack`, and whether `topics` stays a bash core wrapped by Python or is ported fully.
 - Exact output format of `regen` dry runs.
-- `Patch-Depends` values for wlroots, determined with `patch-stack depmap`.
