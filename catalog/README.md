@@ -35,8 +35,18 @@ summary = "Keeps the configured scale when an output reconnects."
 | `[project]` | `title`, `intro`, fork URL, and `upstream-commit` URL template with a `{sha}` placeholder. Optional `source-note` appears under Source. See [Gamescope](gamescope.toml) for switch categories and legacy anchors. |
 | `[section.<slug>]` | `title`, table-row `description`, behavioral `groups`, optional introductory `summary` and legacy `aliases`. |
 | `[group.<slug>]` | `title`, optional `summary` and `aliases`. A group sharing its section's slug uses the section heading. |
-| `[patch.<name>]` | `title`, `summary`, and a `group` for grouped catalogs. Optional `aliases` preserve old fragment links. Set `topic = true` for a published standalone branch. `source` defaults to a commit link or can name a repository-relative path. An optional `symbol` pins a unique line. `switches` maps option names to their effects. `relations` maps a label such as `Adapted from` to a credit with a public link. Describe a PR as a submission only if its authorship supports that claim. `requires-project` lists Markdown links to prerequisite patches on other project pages. |
+| `[patch.<name>]` | `title`, `summary`, and a `group` for grouped catalogs. Optional `aliases` preserve old fragment links. Set `topic = true` for a published standalone branch. `source` defaults to a commit link or can name a repository-relative path. An optional `symbol` pins a unique line. `switches` maps option names to their effects. `relations` maps a relationship label to a credit with a public link. `requires-project` lists Markdown links to prerequisite patches on other project pages. |
 | `[retired.<name>]` | `summary` and optional active `replacement`, preserving the old anchor under Retired patches. |
+
+Use these labels consistently across projects. Credit the author in the linked text and include qualifications, such as which commit was used or what changed downstream, in the credit.
+
+| Relationship | When to use it |
+| --- | --- |
+| Imported from | The patch carries the source change as written. |
+| Adapted from | The patch reworks, extends, or takes part of the source change. |
+| Backported from | The patch brings a change to an earlier version. |
+| Related work | Another project addresses the same issue independently. |
+| Submitted upstream | The downstream contributor submitted the patch upstream and the linked submission confirms it. |
 
 Use a reviewed file path for the source link when a commit message or test fixture describes private local setup.
 

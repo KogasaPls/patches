@@ -75,7 +75,7 @@ topic = true
 group = "focus-and-input"
 title = "Layer focus handoff"
 summary = "Transfers keyboard focus to another layer on surface destruction only when both layers requested exclusive keyboard input, keeping non-interactive panels on other outputs from stealing focus from a launcher."
-relations = { "Reworked from" = "the second commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262)" }
+relations = { "Adapted from" = "the second commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262)" }
 topic = true
 
 [patch.xwayland-or-focus-gate]
@@ -88,7 +88,7 @@ topic = true
 group = "focus-and-input"
 title = "Derived layer exclusivity"
 summary = "Computes keyboard exclusivity directly from the focused layer so rearranging an unrelated output cannot clear it."
-relations = { "Reworked from" = "the first commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262)" }
+relations = { "Adapted from" = "the first commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262)" }
 topic = true
 
 [patch.no-constraint-hint-warp]

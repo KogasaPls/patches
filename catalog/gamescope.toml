@@ -229,7 +229,7 @@ topic = true
 title = "Mesa image import"
 group = "vulkan-compatibility"
 summary = "Gamescope matches Mesa's private window-system integration (WSI) structure layout so the driver reads initialized synchronization and scanout flags when importing images."
-relations = { "Based on" = "[HansKristian-Work's PR #2247](https://github.com/ValveSoftware/gamescope/pull/2247)" }
+relations = { "Adapted from" = "[HansKristian-Work's PR #2247](https://github.com/ValveSoftware/gamescope/pull/2247) (also updates the image-create structure)" }
 source = "commit"
 
 [patch.wsi-flagged-queues]
@@ -370,7 +370,7 @@ topic = true
 title = "X11 maximization"
 group = "client-windows"
 summary = "Maximized X11 desktop windows fill the output even when they supply size hints and have no Gamescope app ID."
-relations = { "Desktop-window changes from" = "[eerii's PR #2533](https://github.com/ValveSoftware/gamescope/pull/2533)" }
+relations = { "Adapted from" = "[eerii's PR #2533](https://github.com/ValveSoftware/gamescope/pull/2533) (desktop-window changes only)" }
 source = "commit"
 
 [patch.subsurface-scale]
@@ -407,7 +407,7 @@ topic = true
 title = "Child process tracking"
 group = "process-lifetime"
 summary = "Process tracking handles executable names containing spaces or parentheses and distinguishes zombie processes from multithreaded processes still running."
-relations = { "Partially adapted from" = "[connormclaud's PR #2498](https://github.com/ValveSoftware/gamescope/pull/2498/files)" }
+relations = { "Adapted from" = "[connormclaud's PR #2498](https://github.com/ValveSoftware/gamescope/pull/2498/files) (process-tracking changes only)" }
 source = "commit"
 
 [patch.ordered-shutdown]
@@ -446,7 +446,7 @@ topic = true
 title = "Keyboard modifier translation"
 group = "keyboard-and-pointer-events"
 summary = "Gamescope matches keyboard modifiers and layouts by name when the host and nested keymaps assign them different numeric indexes."
-relations = { "Extends" = "[bjornmp's PR #2273](https://github.com/ValveSoftware/gamescope/pull/2273)" }
+relations = { "Adapted from" = "[bjornmp's PR #2273](https://github.com/ValveSoftware/gamescope/pull/2273) (includes downstream fixes)" }
 source = "commit"
 
 [patch.wayland-client-buffer]
@@ -454,7 +454,7 @@ topic = true
 title = "Wayland event buffering"
 group = "keyboard-and-pointer-events"
 summary = "The Wayland event buffer can grow during input bursts so a temporarily busy Xwayland client stays connected (requires Wayland 1.23)."
-relations = { "Similar changes landed in" = "[Sway #8532](https://github.com/swaywm/sway/pull/8532) and [labwc #3400](https://github.com/labwc/labwc/pull/3400/files)" }
+relations = { "Related work" = "on event buffering landed in [Sway #8532](https://github.com/swaywm/sway/pull/8532) and [labwc #3400](https://github.com/labwc/labwc/pull/3400/files)" }
 source = "src/wlserver.cpp"
 symbol = "wl_display_set_default_max_buffer_size("
 
