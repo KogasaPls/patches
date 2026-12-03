@@ -33,7 +33,7 @@ summary = "Keeps the configured scale when an output reconnects."
 | Table | Fields and purpose |
 | --- | --- |
 | `[project]` | `title`, `intro`, fork URL, and `upstream-commit` URL template with a `{sha}` placeholder. Optional `source-note` appears under Source. See [Gamescope](gamescope.toml) for switch categories and legacy anchors. |
-| `[section.<slug>]` | `title`, table-row `description`, behavioral `groups`, optional introductory `summary` and legacy `aliases`. |
+| `[section.<slug>]` | `title`, area `description`, behavioral `groups`, optional introductory `summary` and legacy `aliases`. |
 | `[group.<slug>]` | `title`, optional `summary` and `aliases`. A group sharing its section's slug uses the section heading. |
 | `[patch.<name>]` | `title`, `summary`, and a `group` for grouped catalogs. Optional `aliases` preserve old fragment links. Set `topic = true` for a published standalone branch. `source` defaults to a commit link or can name a repository-relative path. An optional `symbol` pins a unique line. `switches` maps option names to their effects. `relations` maps a relationship label to a credit with a public link. `requires-project` lists Markdown links to prerequisite patches on other project pages. |
 | `[retired.<name>]` | `summary` and optional active `replacement`, preserving the old anchor under Retired patches. |

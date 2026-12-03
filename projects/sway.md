@@ -50,10 +50,9 @@ Automatic fullscreen VRR, per-window opt-in permission, and cursor refresh pacin
 
 <a name="reference"></a>
 <a name="source-patch-prerequisites"></a>
-<a name="patches"></a>
 ## Patch application order
 
-Each topic branch includes the patch and its prerequisites and may start from an earlier upstream revision.
+Each topic branch includes the patch and its prerequisites from this repository. The branch may start from an earlier upstream revision.
 
 | Position | Patch | Change | Direct prerequisites |
 | --- | --- | --- | --- |

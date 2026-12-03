@@ -44,7 +44,6 @@ Scene-versus-cursor damage queries, HDR output notifications, fractional-scale d
 
 <a name="reference"></a>
 <a name="source-patch-prerequisites"></a>
-<a name="patches"></a>
 ## Patch application order
 
 | Position | Patch | Change | Direct prerequisites |
