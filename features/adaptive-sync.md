@@ -1,6 +1,6 @@
 # Per-launch adaptive sync
 
-Sway can reserve variable refresh rate (VRR) for selected fullscreen games while keeping the desktop and other fullscreen apps at fixed refresh. On its native Wayland backend, Gamescope marks its outer window with the `adaptive-sync` tag when launched with `--adaptive-sync`, allowing a Sway window rule to grant VRR permission to that launch.
+Sway can reserve variable refresh rate (VRR) for selected fullscreen applications while keeping the desktop and other fullscreen apps at fixed refresh. On its Wayland backend, Gamescope marks its outer window with the `adaptive-sync` tag when launched with `--adaptive-sync`, allowing a Sway window rule to grant VRR permission to that launch.
 
 ## Requirements
 
@@ -21,8 +21,6 @@ output <output> adaptive_sync auto
 for_window [app_id="^gamescope$" tag="^adaptive-sync$"] allow_adaptive_sync yes
 ```
 
-Use `adaptive_sync auto` rather than `on`, which forces VRR unconditionally (see [Sway's output policy](https://github.com/KogasaPls/sway/blob/23c8aaad15aa1f653fa3fe43a4aab25b8dc084d5/sway/sway-output.5.scd)), and remove any broader `gamescope` rule that would also match untagged windows.
-
 ## Launch and verify
 
 Run the game in a fullscreen Gamescope Wayland window (replace `GAME` with its executable and arguments):
@@ -31,7 +29,7 @@ Run the game in a fullscreen Gamescope Wayland window (replace `GAME` with its e
 gamescope --backend wayland --fullscreen --adaptive-sync -- GAME
 ```
 
-Omit `--adaptive-sync` for launches that should stay on fixed refresh. The tag is set once when the outer window is created; changing Gamescope's runtime preference later does not retag an existing window.
+The tag is set once when the outer window is created; changing Gamescope's runtime preference later does not retag an existing window.
 
 | Command | Field to check | What it shows |
 | --- | --- | --- |
