@@ -27,7 +27,6 @@ title = "Moves and swaps"
 
 [group.focus-and-input]
 title = "Focus and input"
-summary = "A launcher or prompt can request exclusive keyboard focus through Wayland layer-shell. Most of the patches in this group keep that focus intact as the pointer moves, outputs rearrange, or other surfaces appear."
 
 [group.adaptive-sync]
 title = "Adaptive sync"
@@ -68,7 +67,7 @@ topic = true
 [patch.exclusive-layer-refocus]
 group = "focus-and-input"
 title = "Exclusive-layer refocus"
-summary = "Leaves keyboard focus untouched when an exclusive layer already owns it instead of cycling focus on pointer motion, which could dismiss launchers such as `fuzzel`."
+summary = "Launchers such as `fuzzel` can request exclusive keyboard focus through Wayland layer-shell. Sway avoids redundant refocusing on pointer motion so the launcher keeps the keyboard and stays open."
 topic = true
 
 [patch.layer-focus-transfer-guard]
@@ -106,21 +105,21 @@ topic = true
 [patch.adaptive-sync-opt-in]
 group = "adaptive-sync"
 title = "Per-window VRR permission"
-summary = "Narrows `adaptive_sync auto` to fullscreen windows granted `allow_adaptive_sync yes` on the active workspace while the session is unlocked (`no` and `toggle` are also supported). See [Per-launch adaptive sync](../features/adaptive-sync.md) for matching Gamescope's launch tag."
+summary = "Narrows `adaptive_sync auto` to fullscreen windows on the active workspace with `allow_adaptive_sync yes` while the session is unlocked. The `no` and `toggle` values revoke or flip permission. See [Per-launch adaptive sync](../features/adaptive-sync.md) for matching Gamescope's launch tag."
 topic = true
 
 [patch.vrr-cursor-pacing]
 group = "adaptive-sync"
 title = "VRR cursor pacing"
-summary = "Briefly holds a hardware-cursor-only update (up to 1/30 s) after a content frame under VRR so it can travel with the next game frame instead of swinging the display's refresh rate."
-requires-project = ["[wlroots scene-content query](wlroots.md#scene-content-changes)"]
+summary = "Under variable refresh (VRR), Sway holds cursor-only frames from the hardware cursor for up to 1/30 s after a content frame. Pairing the cursor update with the next game frame reduces extra refreshes that can cause visible brightness swings."
+requires-project = ["[the wlroots scene-content query](wlroots.md#scene-content-changes)"]
 topic = true
 
 [patch.commit-timing]
 group = "adaptive-sync"
 title = "Surface commit timing"
 summary = "Exposes `commit-timing-v1` so a Wayland client can specify the earliest time a surface update should appear."
-requires-project = ["[wlroots timestamped surface commits](wlroots.md#timed-surface-commits)"]
+requires-project = ["[timestamped surface commit support in wlroots](wlroots.md#timed-surface-commits)"]
 topic = true
 
 [patch.fullscreen-transaction-damage]

@@ -51,14 +51,12 @@ aliases = ["frame-delivery-and-adaptive-sync", "nested-wayland-backend"]
 
 [group.presentation-feedback]
 title = "Presentation feedback"
-summary = "Wayland presentation feedback records when the host desktop displayed a submitted frame or whether it discarded the frame."
 
 [group.host-presentation-hints]
 title = "Host presentation hints"
 
 [group.buffer-synchronization-and-reuse]
 title = "Buffer synchronization and reuse"
-summary = "An image that Gamescope has finished rendering can still be in use by the host. Before writing to that buffer again, Gamescope has to wait for the host to release it."
 
 [group.direct-scanout-and-compositing]
 title = "Direct scanout and compositing"
@@ -69,12 +67,10 @@ title = "Vulkan compatibility"
 [group.display-color-and-hdr]
 title = "Display color and HDR"
 aliases = ["color-and-output"]
-summary = "For nested HDR, Gamescope negotiates color capabilities with the host desktop and advertises supported formats to the game. For washed-out or clipped colors in an SDR recording of an HDR game, see [HDR capture tone mapping](#capture-tonemap)."
 
 [group.recording-and-screenshots]
 title = "Recording and screenshots"
 aliases = ["capture-and-screenshots"]
-summary = "Gamescope can present a game in HDR at its full resolution and refresh rate while producing PipeWire recordings or screenshots at independent settings."
 
 [group.pipewire-buffers-and-streams]
 title = "PipeWire buffers and streams"
@@ -82,7 +78,6 @@ title = "PipeWire buffers and streams"
 [group.the-outer-window]
 title = "The outer window"
 aliases = ["window-management", "compatibility-with-specific-software"]
-summary = "The desktop manages Gamescope as a single outer window. A launcher and the game it starts share that window as their individual client windows open and close."
 
 [group.client-windows]
 title = "Client windows"
@@ -145,7 +140,7 @@ symbol = "struct DeferredFifoLatch"
 topic = true
 title = "Content-plane feedback"
 group = "presentation-feedback"
-summary = "Gamescope requests presentation feedback on the surface carrying the game image, so upscaled and letterboxed games still receive timestamps and adaptive-sync reports when the image is not on the outer window's main surface."
+summary = "Wayland presentation feedback tells Gamescope when the host displayed a frame or if it discarded the frame. Gamescope requests feedback on the surface carrying the game image so upscaled and letterboxed games receive timestamps and adaptive-sync reports even when the main surface carries only a black backdrop."
 source = "commit"
 
 [patch.nested-host-frame-log]
@@ -189,7 +184,7 @@ symbol = "static void SetClientBufferHeld("
 topic = true
 title = "Explicit host synchronization"
 group = "buffer-synchronization-and-reuse"
-summary = "On hosts supporting DRM synchronization objects, Gamescope passes per-frame acquire and release points that mark when the host can read the buffer and when Gamescope can reuse it."
+summary = "On hosts supporting DRM synchronization objects, Gamescope passes an acquire point that tells the host when each frame is ready to read and waits for the host's release point before reusing the buffer."
 source = "commit"
 switches = { "wayland_explicit_sync" = "Use host DRM synchronization objects when available. Enabled by default." }
 
@@ -301,7 +296,7 @@ switches = { "--pipewire-capture-size WIDTHxHEIGHT" = "Bound the capture size wh
 topic = true
 title = "HDR capture tone mapping"
 group = "recording-and-screenshots"
-summary = "For HDR content, console variables set the SDR white level and BT.2390 highlight roll-off used in PipeWire recordings and screenshots."
+summary = "Console variables set the SDR white level in PipeWire recordings and screenshots of HDR content. An optional BT.2390 roll-off preserves bright detail that would otherwise clip."
 source = "commit"
 switches = { "capture_sdr_white_nits" = "Set the luminance mapped to white. The default is 500 nits.", "capture_hdr_peak_nits" = "Set the source peak for BT.2390 highlight roll-off. Zero disables roll-off.", "capture_tonemap_operator" = "Choose luma (1), independent channels (2), or maximum channel (3, the default)." }
 
@@ -355,7 +350,7 @@ switches = { "--track-app-size" = "Follow the focused app's window size.", "trac
 topic = true
 title = "Launcher handoff"
 group = "the-outer-window"
-summary = "Gamescope keeps its outer window mapped with a black frame when no client window is focused, preserving its tile in a tiling desktop between a launcher closing and the game opening."
+summary = "A launcher and the game it starts share one outer window. Gamescope keeps that window mapped with a black frame while no client has focus, preserving its tile between the launcher closing and the game opening."
 source = "commit"
 
 [patch.fullscreen-null-connector]

@@ -5,13 +5,13 @@
 | Location | What belongs there |
 | --- | --- |
 | [README.md](README.md) | Project table with each fork's role, `patched/full-stack` branch, and code license. |
-| `projects/*.md` | Patch tables in application order, with area, option and source references. |
+| `projects/*.md` | Numbered patch walkthroughs in application order, with prerequisites, runtime switches where applicable, and source references. |
 | `features/*.md` | Cross-project setup guides when several patches across repositories work together, such as [Per-launch adaptive sync](features/adaptive-sync.md). |
 | [catalog/](catalog/README.md) | Editorial TOML and pinned Git snapshots for every page in `projects/`. |
 
 ## Project catalogs
 
-Give each patch one entry in its behavioral group. The generated table follows the pinned stack from base to tip. Its row numbers change when the stack changes, so link to the patch anchor. For example, a tone-mapping setting for recordings belongs under capture, with a link from display color if it helps explain how an HDR game looks in an SDR recording. State clearly what a fix corrects or what a feature lets someone configure.
+Give each patch one entry in the editorial catalog. State what a fix corrects or what a feature lets someone configure. Put the context a reader needs in that entry. The generated walkthrough follows the pinned stack from base to tip. Its numbers can change when the stack changes, so links should target the patch anchor.
 
 <a name="changes-across-projects"></a>
 When a patch depends on a change in another project, put a direct link to its patch anchor in `requires-project`. Record upstream PRs in `relations`, crediting the author and describing how the work was used. Add a guide in `features/` when configuring a feature spans more than one project, and link to it from the participating entries.

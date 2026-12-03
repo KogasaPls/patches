@@ -2,7 +2,7 @@
 
 Run `patch-stack catalog` from the collection root. Each project has an editorial catalog in `catalog/PROJECT.toml`, a Git snapshot in `catalog/PROJECT-stack.json`, and a generated page in `projects/PROJECT.md`. The snapshot pins the upstream base, stack tip, patch commits, dependencies, and any selected topic commits or source lines.
 
-The main table follows the snapshot’s application order. Area entries lead to the relevant patches. Local prerequisites come from the snapshot.
+The numbered walkthrough follows the snapshot’s application order. Each patch title links to its pinned source, and local prerequisites link to earlier entries by number. Runtime switches have their own reference when a project defines them. The Source section points to the fork’s branch list when standalone topic branches are available.
 
 For an editorial change, edit the TOML, preview the page, then write and check it locally.
 
@@ -33,9 +33,9 @@ summary = "Keeps the configured scale when an output reconnects."
 | Table | Fields and purpose |
 | --- | --- |
 | `[project]` | `title`, `intro`, fork URL, and `upstream-commit` URL template with a `{sha}` placeholder. Optional `source-note` appears under Source. See [Gamescope](gamescope.toml) for switch categories and legacy anchors. |
-| `[section.<slug>]` | `title`, area `description`, behavioral `groups`, optional introductory `summary` and legacy `aliases`. |
-| `[group.<slug>]` | `title`, optional `summary` and `aliases`. A group sharing its section's slug uses the section heading. |
-| `[patch.<name>]` | `title`, `summary`, and a `group` for grouped catalogs. Optional `aliases` preserve old fragment links. Set `topic = true` for a published standalone branch. `source` defaults to a commit link or can name a repository-relative path. An optional `symbol` pins a unique line. `switches` maps option names to their effects. `relations` maps a relationship label to a credit with a public link. `requires-project` lists Markdown links to prerequisite patches on other project pages. |
+| `[section.<slug>]` | Legacy area metadata. Keep the existing `title`, `description`, `groups`, and optional `aliases` for older catalogs. The area fragments lead to the first patch in the area. |
+| `[group.<slug>]` | Legacy group metadata with a `title` and optional `aliases`. The group fragments lead to the first patch in the group. |
+| `[patch.<name>]` | `title`, `summary`, and a `group` if the catalog has legacy groups. Optional `aliases` preserve old fragment links. Set `topic = true` for a published standalone branch. `source` defaults to a commit link or can name a repository-relative path. An optional `symbol` pins a unique line. `switches` maps option names to their effects. `relations` maps a relationship label to a credit with a public link. `requires-project` lists Markdown links to prerequisite patches on other project pages. Write link text that reads naturally after “Requires”. |
 | `[retired.<name>]` | `summary` and optional active `replacement`, preserving the old anchor under Retired patches. |
 
 Use these labels consistently across projects. Credit the author in the linked text and include qualifications, such as which commit was used or what changed downstream, in the credit.
