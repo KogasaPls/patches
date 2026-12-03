@@ -37,7 +37,7 @@ A client can commit a buffer while the GPU is still writing to it, and can also 
 
 ### Hardware cursors
 
-- <a name="prescaled-cursor-buffer"></a>[Pre-scaled cursor dimensions](https://github.com/KogasaPls/wlroots/commit/1a7dc9f1ae36e61b0eb42154e249b297123cf904): Keeps a cursor buffer's exact pixel dimensions when fractional scaling would otherwise round them off by a pixel, allowing the hardware cursor plane to scan out the buffer without resampling.
+- <a name="prescaled-cursor-buffer"></a>[Pre-scaled cursor dimensions](https://github.com/KogasaPls/wlroots/commit/1a7dc9f1ae36e61b0eb42154e249b297123cf904): Keeps a cursor buffer's exact pixel dimensions when fractional scaling would otherwise round them off by a pixel. Fixes a 64px cursor at 1.5x scale being scaled to 65 logical pixels, too large for `amdgpu`'s cursor plane hence preventing direct scanout.
 - <a name="disabled-cursor-plane"></a>[Disabled cursor-plane omission](https://github.com/KogasaPls/wlroots/commit/c6c32583d979d8492093449f7521324140335f21): Leaves an already-disabled DRM cursor plane out of non-modeset atomic commits while the cursor stays hidden, avoiding `-EBUSY` flip failures under adaptive sync on `amdgpu`.
 
 ## Source
