@@ -2,7 +2,7 @@
 
 Run `patch-stack catalog` from the collection root. Each project has an editorial catalog in `catalog/PROJECT.toml`, a Git snapshot in `catalog/PROJECT-stack.json`, and a generated page in `projects/PROJECT.md`. The snapshot pins the upstream base, stack tip, patch commits, dependencies, and any selected topic commits or source lines.
 
-The numbered walkthrough follows the snapshot’s application order. Each patch title links to its pinned source, and local prerequisites link to earlier entries by number. Runtime switches have their own reference when a project defines them. The Source section points to the fork’s branch list when standalone topic branches are available.
+Related patches appear together, each with its position in the snapshot’s application order. Each title links to its pinned source, and local prerequisites link to their entries by stack number. Runtime switches have their own reference when a project defines them. The Source section points to the fork’s branch list when standalone topic branches are available.
 
 For an editorial change, edit the TOML, preview the page, then write and check it locally.
 
@@ -33,12 +33,16 @@ summary = "Keeps the configured scale when an output reconnects."
 | Table | Fields and purpose |
 | --- | --- |
 | `[project]` | `title`, `intro`, fork URL, and `upstream-commit` URL template with a `{sha}` placeholder. Optional `source-note` appears under Source. See [Gamescope](gamescope.toml) for switch categories and legacy anchors. |
-| `[section.<slug>]` | Legacy area metadata. Keep the existing `title`, `description`, `groups`, and optional `aliases` for older catalogs. The area fragments lead to the first patch in the area. |
-| `[group.<slug>]` | Legacy group metadata with a `title` and optional `aliases`. The group fragments lead to the first patch in the group. |
-| `[patch.<name>]` | `title`, `summary`, and a `group` if the catalog has legacy groups. Optional `aliases` preserve old fragment links. Set `topic = true` for a published standalone branch. `source` defaults to a commit link or can name a repository-relative path. An optional `symbol` pins a unique line. `switches` maps option names to their effects. `relations` maps a relationship label to a credit with a public link. `requires-project` lists Markdown links to prerequisite patches on other project pages. Write link text that reads naturally after “Requires”. |
+| `[section.<slug>]` | A section’s `title`, `description`, and ordered list of `groups`. Optional `aliases` preserve older section fragments. |
+| `[group.<slug>]` | A group’s `title` and optional `aliases`. Each group belongs to one section. A section and its sole group can share a slug to display one heading. |
+| `[patch.<name>]` | `title`, `summary`, and a `group` in a grouped catalog. Use `type` for a reviewed classification. Optional `aliases` preserve old fragment links. Set `topic = true` for a published standalone branch. `source` defaults to a commit link or can name a repository-relative path. An optional `symbol` pins a unique line. `switches` maps option names to their effects. `relations` maps a relationship label to a credit with a public link. `requires-project` lists Markdown links to prerequisite patches on other project pages. Write link text that reads naturally after “Requires”. |
 | `[retired.<name>]` | `summary` and optional active `replacement`, preserving the old anchor under Retired patches. |
 
-Use these labels consistently across projects. Credit the author in the linked text and include qualifications, such as which commit was used or what changed downstream, in the credit.
+To add a group, define `[group.<slug>]`, add its slug to the containing section’s `groups` list, and assign that slug as `group` on each patch. Group patches by the work they do. The snapshot supplies each patch’s number and the order within its group.
+
+Use **Fix** for a defect correction, **Feature** for a capability added for a user, client, or integration, and **Change** for a policy, internal, or maintenance adjustment. An exact `fix`, `feature`, or `change` kind in the snapshot supplies the default. Set `type = "fix"`, `"feature"`, or `"change"` when the source kind is missing, describes scope, or differs from the patch’s primary purpose.
+
+In `relations`, credit the author in the linked text and include details such as which commit was used or what changed downstream.
 
 | Relationship | When to use it |
 | --- | --- |

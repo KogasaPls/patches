@@ -6,87 +6,104 @@ upstream-commit = "https://gitlab.freedesktop.org/wlroots/wlroots/-/commit/{sha}
 
 [section.frame-scheduling]
 title = "Frame scheduling"
-description = "Deferring surface commits on explicit and implicit GPU fences, plus `commit-timing-v1` presentation deadlines."
+description = "Deferring surface commits on GPU fences and `commit-timing-v1` deadlines."
 groups = ["buffer-synchronization", "commit-timing"]
+
+[section.output-updates]
+title = "Output updates"
+description = "Scene damage, HDR output notifications, and hardware cursors."
+groups = ["scene-damage", "output-color", "hardware-cursors"]
 
 [group.buffer-synchronization]
 title = "Buffer synchronization"
 
+[group.commit-timing]
+title = "Commit timing"
+
+[group.scene-damage]
+title = "Scene damage"
+aliases = ["scene-updates"]
+
+[group.output-color]
+title = "Output color"
+
+[group.hardware-cursors]
+title = "Hardware cursors"
+
 [patch.explicit-buffer-acquires]
 title = "Explicit acquire deferral"
 group = "buffer-synchronization"
+type = "change"
 summary = "When a client submits a buffer the GPU is still writing, wlroots holds the surface update until the client's explicit acquire fence signals. Synchronized child subsurfaces stay paired with their parent commit."
 
 [patch.committed-sync-points]
 title = "Committed sync-point retention"
 group = "buffer-synchronization"
+type = "fix"
 summary = "Keeps committed acquire and release points attached to queued buffers even if the client destroys or recreates its per-surface `linux-drm-syncobj-v1` object."
 
 [patch.implicit-buffer-acquires]
 title = "Implicit DMA-BUF fence deferral"
 group = "buffer-synchronization"
+type = "change"
 summary = "Defers applying an attached DMA-BUF with an unsignaled implicit fence when no explicit acquire point is supplied, keeping the previous buffer on screen while waiting."
 
 [patch.renderer-owned-fences]
 title = "Renderer fence exclusion"
 group = "buffer-synchronization"
+type = "fix"
 summary = "Skips that implicit wait when the only pending fence on a client DMA-BUF came from the compositor's own previous render pass."
 
 [patch.environment-flag-defaults]
 title = "Default-enabled environment flags"
 group = "buffer-synchronization"
+type = "change"
 summary = "Allows internal boolean environment helpers to specify a caller-chosen default when a variable is unset or unrecognized, which fence deferral uses to default on."
-
-[group.commit-timing]
-title = "Commit timing"
 
 [patch.timed-surface-commits]
 title = "Timestamped surface commits"
 group = "commit-timing"
+type = "feature"
 summary = "Implements `commit-timing-v1`. wlroots keeps the surface's current contents while it waits for the target presentation time and any pending acquire fences. Commits stay in queue order even if a later one specifies an earlier deadline."
 
 [patch.monotonic-nanoseconds]
 title = "Monotonic nanosecond clock"
 group = "commit-timing"
+type = "change"
 summary = "Provides the nanosecond monotonic clock helper used to compare `commit-timing-v1` targets against the current time."
 
 [patch.timer-primary-output]
 title = "Timer output tracking"
 group = "commit-timing"
+type = "change"
 summary = "Associates each scene commit timer with the surface's primary output for diagnostics while still enforcing deadlines before an output is assigned."
-
-[section.output-updates]
-title = "Output updates"
-description = "Scene-versus-cursor damage queries, HDR output notifications, fractional-scale damage bounds, and hardware cursors."
-groups = ["scene-updates", "hardware-cursors"]
-
-[group.scene-updates]
-title = "Scene updates"
 
 [patch.scene-content-changes]
 title = "Scene-content query"
-group = "scene-updates"
+group = "scene-damage"
+type = "feature"
 summary = "Adds `wlr_scene_output_content_changed()` to report scene damage and pending gamma changes so Sway can distinguish a content frame from a cursor-only update during [VRR cursor pacing](sway.md#vrr-cursor-pacing)."
 
 [patch.fractional-damage-bounds]
 title = "Fractional-scale damage clipping"
-group = "scene-updates"
+group = "scene-damage"
+type = "fix"
 summary = "Clips damage to the affected output or drawn buffer when applying fractional-scale rounding and filter padding, so redraws near a display edge do not wake an adjacent monitor."
 
 [patch.output-image-description]
 title = "Output color-change notifications"
-group = "scene-updates"
+group = "output-color"
+type = "fix"
 summary = "Recomputes the preferred color image description for surfaces on an output when its color state changes in place, letting a fullscreen window learn that HDR turned on without moving between displays."
-
-[group.hardware-cursors]
-title = "Hardware cursors"
 
 [patch.prescaled-cursor-buffer]
 title = "Pre-scaled cursor dimensions"
 group = "hardware-cursors"
+type = "fix"
 summary = "Keeps a cursor buffer's exact pixel dimensions when fractional scaling would otherwise round them off by a pixel. Fixes a 64px cursor at 1.5x scale being scaled to 65 logical pixels, too large for `amdgpu`'s cursor plane hence preventing direct scanout."
 
 [patch.disabled-cursor-plane]
 title = "Disabled cursor-plane omission"
 group = "hardware-cursors"
+type = "fix"
 summary = "Leaves an already-disabled DRM cursor plane out of non-modeset atomic commits while the cursor stays hidden, avoiding `-EBUSY` flip failures under adaptive sync on `amdgpu`."

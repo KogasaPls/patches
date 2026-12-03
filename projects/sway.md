@@ -5,39 +5,75 @@ Sway is a tiling Wayland compositor built on [wlroots](wlroots.md). It arranges 
 <a name="patch-topics"></a>
 <a name="reference"></a>
 <a name="source-patch-prerequisites"></a>
-## Patch application order
+<a name="patch-application-order"></a>
 
-1. <a name="normalize-split-wrappers"></a>[**Split normalization**](https://github.com/KogasaPls/sway/commit/b3ec76a74b33b72c9d42ac2e3c1100766053262c)<a name="layout"></a><a name="splits-and-tiling"></a>. Removes empty or redundant wrapper containers after a move without flattening nested split groups, while preserving splits created explicitly with the `split` command.
+Numbers show each patch’s position in the full stack.
 
-2. <a name="long-side-autotiling"></a>[**Long-side tiling**](https://github.com/KogasaPls/sway/commit/1273c607b57bb3748693371ed1a4bc8f05ff44c9). Splits the focused container along its longer axis when a new window opens or a floating window returns to tiling. Requires patch [1](#normalize-split-wrappers).
+## Layout
 
-3. <a name="fullscreen-split-move-crash"></a>[**Fullscreen split moves**](https://github.com/KogasaPls/sway/commit/0c7be67caed0637103a3b0a1130704854fc0ea38)<a name="moves-and-swaps"></a>. Keeps a workspace-fullscreen split container intact when moving it to an empty workspace instead of unwrapping it and crashing during arrangement. Imported from [Alexander Schrab's PR #9306](https://github.com/swaywm/sway/pull/9306). Requires patch [1](#normalize-split-wrappers).
+### Splits and tiling
 
-4. <a name="floater-content-coords"></a>[**Cross-output floating moves**](https://github.com/KogasaPls/sway/commit/28c54e2b1c74bf46816a8c73431bc63e83baa1e8). Moves a floating window's content coordinates alongside its frame when moving between outputs so popups and later resizes use the new position. Imported from [Zbyněk Lstibůrek's PR #9317](https://github.com/swaywm/sway/pull/9317).
+<a name="normalize-split-wrappers"></a>**1.** [**Split normalization**](https://github.com/KogasaPls/sway/commit/b3ec76a74b33b72c9d42ac2e3c1100766053262c) · *Change*\
+Removes empty or redundant wrapper containers after a move without flattening nested split groups, while preserving splits created explicitly with the `split` command.
 
-5. <a name="swap-scratchpad-child-crash"></a>[**Hidden scratchpad swaps**](https://github.com/KogasaPls/sway/commit/2d5b4d22c753f0f74bad92da3e68ffbe2402b834). Rejects `swap` commands targeting a child inside a hidden scratchpad container before Sway can dereference a missing workspace and crash. Imported from [Martin Trojer's PR #9311](https://github.com/swaywm/sway/pull/9311).
+<a name="long-side-autotiling"></a>**2.** [**Long-side tiling**](https://github.com/KogasaPls/sway/commit/1273c607b57bb3748693371ed1a4bc8f05ff44c9) · *Feature*\
+Splits the focused container along its longer axis when a new window opens or a floating window returns to tiling. Requires patch [1](#normalize-split-wrappers).
 
-6. <a name="xwayland-or-focus-gate"></a>[**Xwayland focus gate**](https://github.com/KogasaPls/sway/commit/bf53ca9c606f626a07b75659244348939babf31a)<a name="focus-and-input"></a>. Prevents a newly mapped X11 override-redirect window from taking keyboard focus away from another client or an exclusive layer; clicking the window still focuses it.
+### Moves and swaps
 
-7. <a name="no-constraint-hint-warp"></a>[**Pointer-constraint warp suppression**](https://github.com/KogasaPls/sway/commit/ce8e8d92653940a5222486dc7bdef29eb7a3df6e). Extends `mouse_warping none` to ignore a client's suggested cursor position when releasing a pointer constraint.
+<a name="fullscreen-split-move-crash"></a>**3.** [**Fullscreen split moves**](https://github.com/KogasaPls/sway/commit/0c7be67caed0637103a3b0a1130704854fc0ea38) · *Fix*\
+Keeps a workspace-fullscreen split container intact when moving it to an empty workspace instead of unwrapping it and crashing during arrangement. Imported from [Alexander Schrab's PR #9306](https://github.com/swaywm/sway/pull/9306). Requires patch [1](#normalize-split-wrappers).
 
-8. <a name="exclusive-layer-refocus"></a>[**Exclusive-layer refocus**](https://github.com/KogasaPls/sway/commit/82819726997f2d08c7aea3d67a35e31ac274c9c7). Launchers such as `fuzzel` can request exclusive keyboard focus through Wayland layer-shell. Sway avoids redundant refocusing on pointer motion so the launcher keeps the keyboard and stays open.
+<a name="floater-content-coords"></a>**4.** [**Cross-output floating moves**](https://github.com/KogasaPls/sway/commit/28c54e2b1c74bf46816a8c73431bc63e83baa1e8) · *Fix*\
+Moves a floating window's content coordinates alongside its frame when moving between outputs so popups and later resizes use the new position. Imported from [Zbyněk Lstibůrek's PR #9317](https://github.com/swaywm/sway/pull/9317).
 
-9. <a name="layer-focus-transfer-guard"></a>[**Layer focus handoff**](https://github.com/KogasaPls/sway/commit/8eff582e6eb3d8749a77b7fa3acfb7b973183aad). Transfers keyboard focus to another layer on surface destruction only when both layers requested exclusive keyboard input, keeping non-interactive panels on other outputs from stealing focus from a launcher. Adapted from the second commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262).
+<a name="swap-scratchpad-child-crash"></a>**5.** [**Hidden scratchpad swaps**](https://github.com/KogasaPls/sway/commit/2d5b4d22c753f0f74bad92da3e68ffbe2402b834) · *Fix*\
+Rejects `swap` commands targeting a child inside a hidden scratchpad container before Sway can dereference a missing workspace and crash. Imported from [Martin Trojer's PR #9311](https://github.com/swaywm/sway/pull/9311).
 
-10. <a name="exclusive-layer-derived"></a>[**Derived layer exclusivity**](https://github.com/KogasaPls/sway/commit/a06e2746c50870c28ff9a9ac2dd75842f9e9fd86). Computes keyboard exclusivity directly from the focused layer so rearranging an unrelated output cannot clear it. Adapted from the first commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262). Requires patches [6](#xwayland-or-focus-gate), [8](#exclusive-layer-refocus) and [9](#layer-focus-transfer-guard).
+## Focus and input
 
-11. <a name="vrr-cursor-pacing"></a>[**VRR cursor pacing**](https://github.com/KogasaPls/sway/commit/623037d96067a66a4531b7a78de58848482e21b2)<a name="adaptive-sync"></a>. When only the hardware cursor changes under variable refresh (VRR), Sway can defer the display refresh for up to 1/30 s after the last content frame. This lets the cursor update go out with the next game frame, reducing extra refreshes that can cause visible brightness swings. Requires [the wlroots scene-content query](wlroots.md#scene-content-changes).
+### Keyboard focus
 
-12. <a name="adaptive-sync-auto"></a>[**Automatic output policy**](https://github.com/KogasaPls/sway/commit/99fd37b6ceb1978721356e0e0640fe3b5719672d). Adds `adaptive_sync auto` so Sway switches a capable display to variable refresh for a fullscreen window and returns the desktop to fixed refresh. Requires patch [11](#vrr-cursor-pacing).
+<a name="xwayland-or-focus-gate"></a>**6.** [**Xwayland focus gate**](https://github.com/KogasaPls/sway/commit/bf53ca9c606f626a07b75659244348939babf31a) · *Fix*\
+Prevents a newly mapped X11 override-redirect window from taking keyboard focus away from another client or an exclusive layer; clicking the window still focuses it.
 
-13. <a name="adaptive-sync-opt-in"></a>[**Per-window VRR permission**](https://github.com/KogasaPls/sway/commit/2b45ba0684465c6f9304ac1571f4112cd427b144). Narrows `adaptive_sync auto` to fullscreen windows on the active workspace with `allow_adaptive_sync yes` while the session is unlocked. The `no` and `toggle` values revoke or flip permission. See [Per-launch adaptive sync](../features/adaptive-sync.md) for matching Gamescope's launch tag. Requires patch [12](#adaptive-sync-auto).
+<a name="exclusive-layer-refocus"></a>**8.** [**Exclusive-layer refocus**](https://github.com/KogasaPls/sway/commit/82819726997f2d08c7aea3d67a35e31ac274c9c7) · *Fix*\
+Launchers such as `fuzzel` can request exclusive keyboard focus through Wayland layer-shell. Sway avoids redundant refocusing on pointer motion so the launcher keeps the keyboard and stays open.
 
-14. <a name="commit-timing"></a>[**Surface commit timing**](https://github.com/KogasaPls/sway/commit/cdcfe6c91ae55ee2c327d883161b78780eeae97a). Exposes `commit-timing-v1` so a Wayland client can specify the earliest time a surface update should appear. Requires [timestamped surface commit support in wlroots](wlroots.md#timed-surface-commits).
+<a name="layer-focus-transfer-guard"></a>**9.** [**Layer focus handoff**](https://github.com/KogasaPls/sway/commit/8eff582e6eb3d8749a77b7fa3acfb7b973183aad) · *Fix*\
+When a layer unmaps, Sway updates only the seats that focused it. It can hand off exclusive keyboard focus to the same client's mapped exclusive layer on another output and preserves focus on seats using other surfaces. Adapted from the second commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262).
 
-15. <a name="fullscreen-transaction-damage"></a>[**Fullscreen transaction damage**](https://github.com/KogasaPls/sway/commit/bace24acf839d51e75b56596509c2ae87a2afeb6). Keeps the visible fullscreen subtree on its layer while Sway arranges hidden containers, so an unrelated transaction can leave an unchanged fullscreen frame on screen.
+<a name="exclusive-layer-derived"></a>**10.** [**Derived layer exclusivity**](https://github.com/KogasaPls/sway/commit/a06e2746c50870c28ff9a9ac2dd75842f9e9fd86) · *Fix*\
+Computes keyboard exclusivity directly from the focused layer so rearranging an unrelated output cannot clear it. Adapted from the first commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262). Requires patches [6](#xwayland-or-focus-gate), [8](#exclusive-layer-refocus) and [9](#layer-focus-transfer-guard).
 
-16. <a name="fullscreen-output-scale"></a>[**Fullscreen output scale**](https://github.com/KogasaPls/sway/commit/f622e83b7bb0bb20d843377c10d3c8506e04ad2d). Sends the workspace output’s preferred scale to the fullscreen window even when an opaque child surface covers it, so the client can choose the right buffer scale.
+### Pointer constraints
+
+<a name="no-constraint-hint-warp"></a>**7.** [**Pointer-constraint warp suppression**](https://github.com/KogasaPls/sway/commit/ce8e8d92653940a5222486dc7bdef29eb7a3df6e) · *Change*\
+Extends `mouse_warping none` to ignore a client's suggested cursor position when releasing a pointer constraint.
+
+## Adaptive sync
+
+<a name="vrr-cursor-pacing"></a>**11.** [**VRR cursor pacing**](https://github.com/KogasaPls/sway/commit/623037d96067a66a4531b7a78de58848482e21b2) · *Fix*\
+When only the hardware cursor changes under variable refresh (VRR), Sway can defer the display refresh for up to 1/30 s after the last content frame. This lets the cursor update go out with the next game frame, reducing extra refreshes that can cause visible brightness swings. Requires [the wlroots scene-content query](wlroots.md#scene-content-changes).
+
+<a name="adaptive-sync-auto"></a>**12.** [**Automatic output policy**](https://github.com/KogasaPls/sway/commit/99fd37b6ceb1978721356e0e0640fe3b5719672d) · *Feature*\
+Adds `adaptive_sync auto` so Sway switches a capable display to variable refresh for a fullscreen window and returns the desktop to fixed refresh. Requires patch [11](#vrr-cursor-pacing).
+
+<a name="adaptive-sync-opt-in"></a>**13.** [**Per-window VRR permission**](https://github.com/KogasaPls/sway/commit/2b45ba0684465c6f9304ac1571f4112cd427b144) · *Feature*\
+Narrows `adaptive_sync auto` to fullscreen windows on the active workspace with `allow_adaptive_sync yes` while the session is unlocked. The `no` and `toggle` values revoke or flip permission. See [Per-launch adaptive sync](../features/adaptive-sync.md) for matching Gamescope's launch tag. Requires patch [12](#adaptive-sync-auto).
+
+## Fullscreen rendering
+
+<a name="fullscreen-transaction-damage"></a>**15.** [**Fullscreen transaction damage**](https://github.com/KogasaPls/sway/commit/bace24acf839d51e75b56596509c2ae87a2afeb6) · *Fix*\
+Keeps the visible fullscreen subtree on its layer while Sway arranges hidden containers, so an unrelated transaction can leave an unchanged fullscreen frame on screen.
+
+<a name="fullscreen-output-scale"></a>**16.** [**Fullscreen output scale**](https://github.com/KogasaPls/sway/commit/f622e83b7bb0bb20d843377c10d3c8506e04ad2d) · *Fix*\
+Sends the workspace output’s preferred scale to the fullscreen window even when an opaque child surface covers it, so the client can choose the right buffer scale.
+
+## Surface timing
+
+<a name="commit-timing"></a>**14.** [**Surface commit timing**](https://github.com/KogasaPls/sway/commit/cdcfe6c91ae55ee2c327d883161b78780eeae97a) · *Feature*\
+Exposes `commit-timing-v1` so a Wayland client can specify the earliest time a surface update should appear. Requires [timestamped surface commit support in wlroots](wlroots.md#timed-surface-commits).
 
 ## Source
 

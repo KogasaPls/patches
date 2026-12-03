@@ -6,18 +6,28 @@ upstream-commit = "https://github.com/swaywm/sway/commit/{sha}"
 
 [section.layout]
 title = "Layout"
-description = "Long-side automatic splitting, split-wrapper cleanup, fullscreen split moves, floating window coordinates, and scratchpad swaps."
+description = "Tiling, container moves, and swaps."
 groups = ["splits-and-tiling", "moves-and-swaps"]
 
 [section.focus-and-input]
 title = "Focus and input"
-description = "Exclusive focus preservation for Wayland layer-shell launchers, Xwayland override-redirect guards, and pointer-constraint warping."
-groups = ["focus-and-input"]
+description = "Keyboard focus for Wayland layers and Xwayland windows, and pointer constraints."
+groups = ["keyboard-focus", "pointer-constraints"]
 
 [section.adaptive-sync]
 title = "Adaptive sync"
 description = "Automatic fullscreen VRR, per-window opt-in permission, and cursor refresh pacing."
 groups = ["adaptive-sync"]
+
+[section.fullscreen-rendering]
+title = "Fullscreen rendering"
+description = "Output damage and preferred scale for fullscreen windows."
+groups = ["fullscreen-rendering"]
+
+[section.surface-timing]
+title = "Surface timing"
+description = "Client-specified deadlines for surface commits."
+groups = ["surface-timing"]
 
 [group.splits-and-tiling]
 title = "Splits and tiling"
@@ -25,26 +35,38 @@ title = "Splits and tiling"
 [group.moves-and-swaps]
 title = "Moves and swaps"
 
-[group.focus-and-input]
-title = "Focus and input"
+[group.fullscreen-rendering]
+title = "Fullscreen rendering"
+
+[group.keyboard-focus]
+title = "Keyboard focus"
+
+[group.pointer-constraints]
+title = "Pointer constraints"
 
 [group.adaptive-sync]
 title = "Adaptive sync"
 
+[group.surface-timing]
+title = "Surface timing"
+
 [patch.long-side-autotiling]
 group = "splits-and-tiling"
+type = "feature"
 title = "Long-side tiling"
 summary = "Splits the focused container along its longer axis when a new window opens or a floating window returns to tiling."
 topic = true
 
 [patch.normalize-split-wrappers]
 group = "splits-and-tiling"
+type = "change"
 title = "Split normalization"
 summary = "Removes empty or redundant wrapper containers after a move without flattening nested split groups, while preserving splits created explicitly with the `split` command."
 topic = true
 
 [patch.fullscreen-split-move-crash]
 group = "moves-and-swaps"
+type = "fix"
 title = "Fullscreen split moves"
 summary = "Keeps a workspace-fullscreen split container intact when moving it to an empty workspace instead of unwrapping it and crashing during arrangement."
 relations = { "Imported from" = "[Alexander Schrab's PR #9306](https://github.com/swaywm/sway/pull/9306)" }
@@ -52,6 +74,7 @@ topic = true
 
 [patch.floater-content-coords]
 group = "moves-and-swaps"
+type = "fix"
 title = "Cross-output floating moves"
 summary = "Moves a floating window's content coordinates alongside its frame when moving between outputs so popups and later resizes use the new position."
 relations = { "Imported from" = "[Zbyněk Lstibůrek's PR #9317](https://github.com/swaywm/sway/pull/9317)" }
@@ -59,77 +82,89 @@ topic = true
 
 [patch.swap-scratchpad-child-crash]
 group = "moves-and-swaps"
+type = "fix"
 title = "Hidden scratchpad swaps"
 summary = "Rejects `swap` commands targeting a child inside a hidden scratchpad container before Sway can dereference a missing workspace and crash."
 relations = { "Imported from" = "[Martin Trojer's PR #9311](https://github.com/swaywm/sway/pull/9311)" }
 topic = true
 
 [patch.exclusive-layer-refocus]
-group = "focus-and-input"
+group = "keyboard-focus"
+type = "fix"
 title = "Exclusive-layer refocus"
 summary = "Launchers such as `fuzzel` can request exclusive keyboard focus through Wayland layer-shell. Sway avoids redundant refocusing on pointer motion so the launcher keeps the keyboard and stays open."
 topic = true
 
 [patch.layer-focus-transfer-guard]
-group = "focus-and-input"
+group = "keyboard-focus"
+type = "fix"
 title = "Layer focus handoff"
-summary = "Transfers keyboard focus to another layer on surface destruction only when both layers requested exclusive keyboard input, keeping non-interactive panels on other outputs from stealing focus from a launcher."
+summary = "When a layer unmaps, Sway updates only the seats that focused it. It can hand off exclusive keyboard focus to the same client's mapped exclusive layer on another output and preserves focus on seats using other surfaces."
 relations = { "Adapted from" = "the second commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262)" }
 topic = true
 
 [patch.xwayland-or-focus-gate]
-group = "focus-and-input"
+group = "keyboard-focus"
+type = "fix"
 title = "Xwayland focus gate"
 summary = "Prevents a newly mapped X11 override-redirect window from taking keyboard focus away from another client or an exclusive layer; clicking the window still focuses it."
 topic = true
 
 [patch.exclusive-layer-derived]
-group = "focus-and-input"
+group = "keyboard-focus"
+type = "fix"
 title = "Derived layer exclusivity"
 summary = "Computes keyboard exclusivity directly from the focused layer so rearranging an unrelated output cannot clear it."
 relations = { "Adapted from" = "the first commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262)" }
 topic = true
 
 [patch.no-constraint-hint-warp]
-group = "focus-and-input"
+group = "pointer-constraints"
+type = "change"
 title = "Pointer-constraint warp suppression"
 summary = "Extends `mouse_warping none` to ignore a client's suggested cursor position when releasing a pointer constraint."
 topic = true
 
 [patch.adaptive-sync-auto]
 group = "adaptive-sync"
+type = "feature"
 title = "Automatic output policy"
 summary = "Adds `adaptive_sync auto` so Sway switches a capable display to variable refresh for a fullscreen window and returns the desktop to fixed refresh."
 topic = true
 
 [patch.adaptive-sync-opt-in]
 group = "adaptive-sync"
+type = "feature"
 title = "Per-window VRR permission"
 summary = "Narrows `adaptive_sync auto` to fullscreen windows on the active workspace with `allow_adaptive_sync yes` while the session is unlocked. The `no` and `toggle` values revoke or flip permission. See [Per-launch adaptive sync](../features/adaptive-sync.md) for matching Gamescope's launch tag."
 topic = true
 
 [patch.vrr-cursor-pacing]
 group = "adaptive-sync"
+type = "fix"
 title = "VRR cursor pacing"
 summary = "When only the hardware cursor changes under variable refresh (VRR), Sway can defer the display refresh for up to 1/30 s after the last content frame. This lets the cursor update go out with the next game frame, reducing extra refreshes that can cause visible brightness swings."
 requires-project = ["[the wlroots scene-content query](wlroots.md#scene-content-changes)"]
 topic = true
 
 [patch.commit-timing]
-group = "adaptive-sync"
+group = "surface-timing"
+type = "feature"
 title = "Surface commit timing"
 summary = "Exposes `commit-timing-v1` so a Wayland client can specify the earliest time a surface update should appear."
 requires-project = ["[timestamped surface commit support in wlroots](wlroots.md#timed-surface-commits)"]
 topic = true
 
 [patch.fullscreen-transaction-damage]
-group = "splits-and-tiling"
+group = "fullscreen-rendering"
+type = "fix"
 title = "Fullscreen transaction damage"
 summary = "Keeps the visible fullscreen subtree on its layer while Sway arranges hidden containers, so an unrelated transaction can leave an unchanged fullscreen frame on screen."
 topic = true
 
 [patch.fullscreen-output-scale]
-group = "moves-and-swaps"
+group = "fullscreen-rendering"
+type = "fix"
 title = "Fullscreen output scale"
 summary = "Sends the workspace output’s preferred scale to the fullscreen window even when an opaque child surface covers it, so the client can choose the right buffer scale."
 topic = true
