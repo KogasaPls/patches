@@ -1,0 +1,103 @@
+{
+  "base": "2dbdca1085c3334c05c970b89b99a22f07dca4da",
+  "tip": "f622e83b7bb0bb20d843377c10d3c8506e04ad2d",
+  "patches": [
+    {
+      "name": "normalize-split-wrappers",
+      "commit": "b3ec76a74b33b72c9d42ac2e3c1100766053262c",
+      "topic": "1090f3810569233d1236d8df83df13f9907f5024"
+    },
+    {
+      "name": "long-side-autotiling",
+      "commit": "1273c607b57bb3748693371ed1a4bc8f05ff44c9",
+      "depends": [
+        "normalize-split-wrappers"
+      ],
+      "topic": "c845b47b84daadb8d6c47b5132e942d5aeb988bd"
+    },
+    {
+      "name": "fullscreen-split-move-crash",
+      "commit": "0c7be67caed0637103a3b0a1130704854fc0ea38",
+      "depends": [
+        "normalize-split-wrappers"
+      ],
+      "topic": "a25f2acd8b9fa1c7ddf63a8aeb444cd8ef72277e"
+    },
+    {
+      "name": "floater-content-coords",
+      "commit": "28c54e2b1c74bf46816a8c73431bc63e83baa1e8",
+      "topic": "234b5c6eab71b89c8dd66b69b0f481b1375f3a15"
+    },
+    {
+      "name": "swap-scratchpad-child-crash",
+      "commit": "2d5b4d22c753f0f74bad92da3e68ffbe2402b834",
+      "topic": "29700671fbd5cd674828626a989f5cd879f24204"
+    },
+    {
+      "name": "xwayland-or-focus-gate",
+      "commit": "bf53ca9c606f626a07b75659244348939babf31a",
+      "topic": "68ccefdc0f7194d0aa09530559466c3a27a486fb"
+    },
+    {
+      "name": "no-constraint-hint-warp",
+      "commit": "ce8e8d92653940a5222486dc7bdef29eb7a3df6e",
+      "topic": "40fde3bba267c9aeb23f9fdd1e29d815be66228c"
+    },
+    {
+      "name": "exclusive-layer-refocus",
+      "commit": "82819726997f2d08c7aea3d67a35e31ac274c9c7",
+      "topic": "510a3d9dbfac7887a87b0a7a834ed5da1dc745bc"
+    },
+    {
+      "name": "layer-focus-transfer-guard",
+      "commit": "8eff582e6eb3d8749a77b7fa3acfb7b973183aad",
+      "topic": "eacd9b267d1ebd69f8dd2ed0c2168b9613dd099d"
+    },
+    {
+      "name": "exclusive-layer-derived",
+      "commit": "a06e2746c50870c28ff9a9ac2dd75842f9e9fd86",
+      "depends": [
+        "xwayland-or-focus-gate",
+        "exclusive-layer-refocus",
+        "layer-focus-transfer-guard"
+      ],
+      "topic": "1b7e0346fb415e161586b95f6e0c69bd82e8a3ae"
+    },
+    {
+      "name": "vrr-cursor-pacing",
+      "commit": "623037d96067a66a4531b7a78de58848482e21b2",
+      "topic": "7440bc1a37ea87469a2c3e5ecb401a0ee0b723e8"
+    },
+    {
+      "name": "adaptive-sync-auto",
+      "commit": "99fd37b6ceb1978721356e0e0640fe3b5719672d",
+      "depends": [
+        "vrr-cursor-pacing"
+      ],
+      "topic": "cd28daa03991605952a7d4cf1f4f217f4367b76f"
+    },
+    {
+      "name": "adaptive-sync-opt-in",
+      "commit": "2b45ba0684465c6f9304ac1571f4112cd427b144",
+      "depends": [
+        "adaptive-sync-auto"
+      ],
+      "topic": "aac8b84740a355f587423f7df45eb92a1fa45ac9"
+    },
+    {
+      "name": "commit-timing",
+      "commit": "cdcfe6c91ae55ee2c327d883161b78780eeae97a",
+      "topic": "e0fa1ccaddb9a07850ff6970285c866833a6785b"
+    },
+    {
+      "name": "fullscreen-transaction-damage",
+      "commit": "bace24acf839d51e75b56596509c2ae87a2afeb6",
+      "topic": "a5721964fd4c53fbb515312753a55327cdf03a92"
+    },
+    {
+      "name": "fullscreen-output-scale",
+      "commit": "f622e83b7bb0bb20d843377c10d3c8506e04ad2d",
+      "topic": "ed7bd2c7b6ac13fcfb766995d6578e23a3dc1f0e"
+    }
+  ]
+}
