@@ -6,7 +6,7 @@ upstream-commit = "https://gitlab.freedesktop.org/wlroots/wlroots/-/commit/{sha}
 
 [section.frame-scheduling]
 title = "Frame scheduling"
-description = "Deferring surface commits on GPU fences and `commit-timing-v1` deadlines."
+description = "Deferring surface commits for GPU fences and client-specified earliest presentation times."
 groups = ["buffer-synchronization", "commit-timing"]
 
 [section.output-updates]
@@ -64,7 +64,7 @@ summary = "Allows internal boolean environment helpers to specify a caller-chose
 title = "Timestamped surface commits"
 group = "commit-timing"
 type = "feature"
-summary = "Implements `commit-timing-v1`. wlroots keeps the surface's current contents while it waits for the target presentation time and any pending acquire fences. Commits stay in queue order even if a later one specifies an earlier deadline."
+summary = "Implements `commit-timing-v1`. wlroots keeps the current surface contents while waiting for the earliest permitted presentation time and any pending acquire fences. Commits stay in queue order even if a later one specifies an earlier time."
 
 [patch.monotonic-nanoseconds]
 title = "Monotonic nanosecond clock"
@@ -76,7 +76,7 @@ summary = "Provides the nanosecond monotonic clock helper used to compare `commi
 title = "Timer output tracking"
 group = "commit-timing"
 type = "change"
-summary = "Associates each scene commit timer with the surface's primary output for diagnostics while still enforcing deadlines before an output is assigned."
+summary = "Associates each scene commit timer with the surface's primary output for diagnostics. The earliest permitted commit time still applies before an output is assigned."
 
 [patch.scene-content-changes]
 title = "Scene-content query"
@@ -100,7 +100,7 @@ summary = "Recomputes the preferred color image description for surfaces on an o
 title = "Pre-scaled cursor dimensions"
 group = "hardware-cursors"
 type = "fix"
-summary = "Keeps a cursor buffer's exact pixel dimensions when fractional scaling would otherwise round them off by a pixel. Fixes a 64px cursor at 1.5x scale being scaled to 65 logical pixels, too large for `amdgpu`'s cursor plane hence preventing direct scanout."
+summary = "Keeps a pre-scaled cursor buffer at its exact pixel size. At 1.5× scale, expressing a 64×64-pixel buffer as 43×43 logical pixels would round back to 65×65 output pixels, exceeding the 64×64 hardware cursor plane. Keeping the original size preserves direct scanout on `amdgpu`."
 
 [patch.disabled-cursor-plane]
 title = "Disabled cursor-plane omission"

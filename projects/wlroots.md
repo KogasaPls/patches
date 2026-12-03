@@ -7,7 +7,7 @@ wlroots is the Wayland compositor library [Sway](sway.md) uses to accept client 
 <a name="source-patch-prerequisites"></a>
 <a name="patch-application-order"></a>
 
-Numbers show each patch’s position in the full stack.
+To apply the full stack, follow the patch numbers across sections.
 
 ## Frame scheduling
 
@@ -34,10 +34,10 @@ Skips that implicit wait when the only pending fence on a client DMA-BUF came fr
 Provides the nanosecond monotonic clock helper used to compare `commit-timing-v1` targets against the current time.
 
 <a name="timed-surface-commits"></a>**10.** [**Timestamped surface commits**](https://github.com/KogasaPls/wlroots/commit/c48017f6176370c33fe97362c5464b8b70433434) · *Feature*\
-Implements `commit-timing-v1`. wlroots keeps the surface's current contents while it waits for the target presentation time and any pending acquire fences. Commits stay in queue order even if a later one specifies an earlier deadline. Requires patches [4](#implicit-buffer-acquires), [6](#scene-content-changes) and [9](#monotonic-nanoseconds).
+Implements `commit-timing-v1`. wlroots keeps the current surface contents while waiting for the earliest permitted presentation time and any pending acquire fences. Commits stay in queue order even if a later one specifies an earlier time. Requires patches [4](#implicit-buffer-acquires), [6](#scene-content-changes) and [9](#monotonic-nanoseconds).
 
 <a name="timer-primary-output"></a>**11.** [**Timer output tracking**](https://github.com/KogasaPls/wlroots/commit/f9ac624a94a30220f232e4bb7a2a1f5af51c2f4b) · *Change*\
-Associates each scene commit timer with the surface's primary output for diagnostics while still enforcing deadlines before an output is assigned. Requires patch [10](#timed-surface-commits).
+Associates each scene commit timer with the surface's primary output for diagnostics. The earliest permitted commit time still applies before an output is assigned. Requires patch [10](#timed-surface-commits).
 
 ## Output updates
 
@@ -61,7 +61,7 @@ Recomputes the preferred color image description for surfaces on an output when 
 Leaves an already-disabled DRM cursor plane out of non-modeset atomic commits while the cursor stays hidden, avoiding `-EBUSY` flip failures under adaptive sync on `amdgpu`.
 
 <a name="prescaled-cursor-buffer"></a>**12.** [**Pre-scaled cursor dimensions**](https://github.com/KogasaPls/wlroots/commit/527a9c95452f56ad11466dd2273a4e20b44e05cb) · *Fix*\
-Keeps a cursor buffer's exact pixel dimensions when fractional scaling would otherwise round them off by a pixel. Fixes a 64px cursor at 1.5x scale being scaled to 65 logical pixels, too large for `amdgpu`'s cursor plane hence preventing direct scanout.
+Keeps a pre-scaled cursor buffer at its exact pixel size. At 1.5× scale, expressing a 64×64-pixel buffer as 43×43 logical pixels would round back to 65×65 output pixels, exceeding the 64×64 hardware cursor plane. Keeping the original size preserves direct scanout on `amdgpu`.
 
 ## Source
 

@@ -9,7 +9,7 @@ Gamescope is Valve's game compositor. In nested Wayland mode, a game presents fr
 <a name="source-patch-prerequisites"></a>
 <a name="patch-application-order"></a>
 
-Numbers show each patch’s position in the full stack.
+To apply the full stack, follow the patch numbers across sections.
 
 <a name="frame-presentation"></a>
 <a name="frame-delivery-and-adaptive-sync"></a>
@@ -26,7 +26,7 @@ While variable refresh is active, Gamescope takes at most one queued FIFO frame 
 A frame generator can give the Vulkan layer a relative target for each interpolated frame. Gamescope measures each target from the last application frame, so a sequence of generated frames shares one timing reference.
 
 <a name="nested-producer-targets"></a>**52.** [**Scheduled presentation on nested Wayland**](https://github.com/KogasaPls/gamescope/blob/5c8f2083ecf9b6c21b8e818c3e59c9e145666e39/src/Utils/PresentTiming.h#L57) · *Fix*\
-When a producer supplies a presentation target, Gamescope uses the host's refresh feedback to hold the image until the appropriate refresh. A deferred FIFO image keeps its place only while the window still has a latch available for that refresh. Requires patches [28](#adaptive-sync-fifo-cap), [29](#adaptive-sync-presentation-feedback) and [50](#nested-feedback-content-plane).
+Gamescope holds an image until the producer's presentation target even when the host refresh interval is unknown. Nearest-refresh mode uses a known interval to allow a slightly earlier release. A deferred FIFO image keeps its place only while the window still has a latch available for that refresh. Requires patches [28](#adaptive-sync-fifo-cap), [29](#adaptive-sync-presentation-feedback) and [50](#nested-feedback-content-plane).
 
 ### Presentation feedback
 

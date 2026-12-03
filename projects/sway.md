@@ -7,7 +7,7 @@ Sway is a tiling Wayland compositor built on [wlroots](wlroots.md). It arranges 
 <a name="source-patch-prerequisites"></a>
 <a name="patch-application-order"></a>
 
-Numbers show each patch’s position in the full stack.
+To apply the full stack, follow the patch numbers across sections.
 
 ## Layout
 
@@ -41,7 +41,7 @@ Prevents a newly mapped X11 override-redirect window from taking keyboard focus 
 Launchers such as `fuzzel` can request exclusive keyboard focus through Wayland layer-shell. Sway avoids redundant refocusing on pointer motion so the launcher keeps the keyboard and stays open.
 
 <a name="layer-focus-transfer-guard"></a>**9.** [**Layer focus handoff**](https://github.com/KogasaPls/sway/commit/8eff582e6eb3d8749a77b7fa3acfb7b973183aad) · *Fix*\
-When a layer unmaps, Sway updates only the seats that focused it. It can hand off exclusive keyboard focus to the same client's mapped exclusive layer on another output and preserves focus on seats using other surfaces. Adapted from the second commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262).
+When a layer surface unmaps, Sway updates only the seats that focused it. For an exclusive surface, Sway can hand off keyboard focus to a mapped overlay on another output if the overlay belongs to the same client and also requests exclusive focus. Adapted from the second commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262).
 
 <a name="exclusive-layer-derived"></a>**10.** [**Derived layer exclusivity**](https://github.com/KogasaPls/sway/commit/a06e2746c50870c28ff9a9ac2dd75842f9e9fd86) · *Fix*\
 Computes keyboard exclusivity directly from the focused layer so rearranging an unrelated output cannot clear it. Adapted from the first commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262). Requires patches [6](#xwayland-or-focus-gate), [8](#exclusive-layer-refocus) and [9](#layer-focus-transfer-guard).
@@ -73,7 +73,7 @@ Sends the workspace output’s preferred scale to the fullscreen window even whe
 ## Surface timing
 
 <a name="commit-timing"></a>**14.** [**Surface commit timing**](https://github.com/KogasaPls/sway/commit/cdcfe6c91ae55ee2c327d883161b78780eeae97a) · *Feature*\
-Exposes `commit-timing-v1` so a Wayland client can specify the earliest time a surface update should appear. Requires [timestamped surface commit support in wlroots](wlroots.md#timed-surface-commits).
+Exposes `commit-timing-v1` so a Wayland client can specify the earliest time a surface update may appear. Requires [timestamped surface commit support in wlroots](wlroots.md#timed-surface-commits).
 
 ## Source
 

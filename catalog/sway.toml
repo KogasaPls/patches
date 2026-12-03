@@ -26,7 +26,7 @@ groups = ["fullscreen-rendering"]
 
 [section.surface-timing]
 title = "Surface timing"
-description = "Client-specified deadlines for surface commits."
+description = "Client-specified earliest presentation times for surface updates."
 groups = ["surface-timing"]
 
 [group.splits-and-tiling]
@@ -99,7 +99,7 @@ topic = true
 group = "keyboard-focus"
 type = "fix"
 title = "Layer focus handoff"
-summary = "When a layer unmaps, Sway updates only the seats that focused it. It can hand off exclusive keyboard focus to the same client's mapped exclusive layer on another output and preserves focus on seats using other surfaces."
+summary = "When a layer surface unmaps, Sway updates only the seats that focused it. For an exclusive surface, Sway can hand off keyboard focus to a mapped overlay on another output if the overlay belongs to the same client and also requests exclusive focus."
 relations = { "Adapted from" = "the second commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262)" }
 topic = true
 
@@ -151,7 +151,7 @@ topic = true
 group = "surface-timing"
 type = "feature"
 title = "Surface commit timing"
-summary = "Exposes `commit-timing-v1` so a Wayland client can specify the earliest time a surface update should appear."
+summary = "Exposes `commit-timing-v1` so a Wayland client can specify the earliest time a surface update may appear."
 requires-project = ["[timestamped surface commit support in wlroots](wlroots.md#timed-surface-commits)"]
 topic = true
 

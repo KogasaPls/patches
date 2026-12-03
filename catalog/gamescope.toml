@@ -155,7 +155,7 @@ topic = true
 title = "Scheduled presentation on nested Wayland"
 group = "frame-pacing-and-scheduling"
 type = "fix"
-summary = "When a producer supplies a presentation target, Gamescope uses the host's refresh feedback to hold the image until the appropriate refresh. A deferred FIFO image keeps its place only while the window still has a latch available for that refresh."
+summary = "Gamescope holds an image until the producer's presentation target even when the host refresh interval is unknown. Nearest-refresh mode uses a known interval to allow a slightly earlier release. A deferred FIFO image keeps its place only while the window still has a latch available for that refresh."
 source = "src/Utils/PresentTiming.h"
 symbol = "struct DeferredFifoLatch"
 
