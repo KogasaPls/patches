@@ -28,7 +28,7 @@ The Sway page has drifted: local `patched/full-stack` carries three patches the 
 
 ## Non-goals
 
-- Changing how the forks are edited (jj colocated repositories, `patched/full-stack` bookmarks).
+- Changing how the forks are edited (jj colocated repositories for Gamescope and Sway, plain Git for wlroots, a `patched/full-stack` branch in each). `topics` requires a jj colocated repository; `check`, `regen` and `depmap` work on plain Git.
 - Unifying the PKGBUILD `prepare()` functions. They stay in each package; wlroots keeps `patch -F0`.
 - Building or testing the patched software.
 - A `PATCHES.md` file in the forks. `render-patch-doc.py` is retired; its validation moves into `patch-stack check`.
@@ -145,7 +145,7 @@ Entry links are consistent across projects. The title links to the pinned commit
 1. Build `patch-stack` with tests ported from `test/patch-maintenance.sh` and `test/stack-tools.sh` (fixture repositories created in temporary directories, no network).
 2. **Gamescope:** add `patch-stack.toml`, remove its six scripts, confirm `regen` (without `--write`) reports changes only to patch `Subject:` lines and checksum entries, and port the catalog with `[project]`. `patch-stack catalog gamescope --check` must reproduce today's `projects/gamescope.md` byte for byte.
 3. **Sway:** add `patch-stack.toml` and a `pkgver` script, remove its scripts, confirm changes only to patch `Subject:` lines and checksum entries, write `catalog/sway.toml` from the hand-written page (keeping every anchor), add entries for the three uncatalogued patches, and generate the page with `--previous` set to the hand-written page.
-4. **wlroots:** in `~/git/wlroots`, add a `Patch-Name` trailer to each of the 13 stack commits, set to its existing page anchor (`explicit-buffer-acquires`, `committed-sync-points`, ...), plus `Patch-Depends` from `patch-stack depmap` where order matters. Rewrite with `jj describe` so tree content is unchanged, and force-push `patched/full-stack` to the fork. Add `patch-stack.toml` with `strict-apply = true` and `topics = false`, remove `regen-patches.py`, and regenerate; patch files change only in commit message text, `Subject:` lines and checksum entries. Write `catalog/wlroots.toml` keyed by those names and generate the page with `--previous`.
+4. **wlroots:** in `~/git/wlroots`, add a `Patch-Name` trailer to each of the 13 stack commits, set to its existing page anchor (`explicit-buffer-acquires`, `committed-sync-points`, ...), plus `Patch-Depends` from `patch-stack depmap` where order matters. `~/git/wlroots` is a plain Git repository, so rewrite with `git rebase --exec` amending only the message (each rewritten commit's tree must equal the original's), and force-push `patched/full-stack` to the fork. Add `patch-stack.toml` with `strict-apply = true` and `topics = false`, remove `regen-patches.py`, and regenerate; patch files change only in commit message text, `Subject:` lines and checksum entries. Write `catalog/wlroots.toml` keyed by those names and generate the page with `--previous`.
 5. Run `tools/check-links.py`.
 
 Each step is a separate commit in its repository. The wlroots fork branch is the only history rewritten, and only its commit messages change.
