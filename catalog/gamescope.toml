@@ -82,6 +82,7 @@ summary = "Enabling HDR in this fork adds HDR10 support for games even if an HDR
 
 [group.pipewire-capture]
 title = "PipeWire capture"
+summary = "When a recording application requests a frame rate over PipeWire, use that rate to schedule captures. You can cap the recording’s resolution and frame rate independently of the game’s display settings. Gamescope can keep presenting while the GPU copies a frame or the PipeWire worker tries to reconnect a lost stream."
 aliases = ["pipewire-buffers-and-streams"]
 
 [group.capture-tone-mapping]

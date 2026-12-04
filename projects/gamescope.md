@@ -123,6 +123,8 @@ When HDR is enabled and the host accepts HDR10, Gamescope offers HDR10 to Vulkan
 <a name="pipewire-buffers-and-streams"></a>
 ### PipeWire capture
 
+When a recording application requests a frame rate over PipeWire, use that rate to schedule captures. You can cap the recording’s resolution and frame rate independently of the game’s display settings. Gamescope can keep presenting while the GPU copies a frame or the PipeWire worker tries to reconnect a lost stream.
+
 <a name="pipewire-capture-pacing"></a>**16.** [**PipeWire capture pacing**](https://github.com/KogasaPls/gamescope/blob/7555824c1c396ce2f3c351e828cad02b5204a1ae/src/pipewire_capture_pacing.hpp) · *Fix*\
 PipeWire capture follows the recording client's negotiated frame rate independently of the display refresh rate. Requires patch [1](#patch-tests).
 
