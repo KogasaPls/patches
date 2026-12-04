@@ -13,6 +13,8 @@ To apply the full stack, follow the patch numbers across sections.
 
 ### Buffer synchronization
 
+In upstream wlroots, one window’s unfinished GPU work can hold up redraws even on other monitors. These patches move the readiness check to that window’s update. The desktop can repaint with the window’s previous frame while the application is still drawing, and a finished frame can join the repaint without an extra wait for the compositor’s own previous draw.
+
 <a name="environment-flag-defaults"></a>**1.** [**Default-enabled environment flags**](https://github.com/KogasaPls/wlroots/commit/1812523ec520114babcbbb597f943dae4ca8670f) · *Change*\
 Allows internal boolean environment helpers to specify a caller-chosen default when a variable is unset or unrecognized, which fence deferral uses to default on.
 

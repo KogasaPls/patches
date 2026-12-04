@@ -16,6 +16,8 @@ To apply the full stack, follow the patch numbers across sections.
 <a name="nested-wayland-backend"></a>
 ## Frame timing
 
+These patches help Gamescope pace queued frames against the display’s refresh using feedback from the host compositor. When a game or frame generator requests a presentation time, the fork uses that target to schedule delivery to the Wayland desktop. Gamescope sends presentation estimates to the game and hints about tearing and refresh policy to the host.
+
 <a name="variable-refresh"></a>
 ### Frame pacing and scheduling
 

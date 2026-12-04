@@ -16,6 +16,7 @@ groups = ["scene-damage", "output-color", "hardware-cursors"]
 
 [group.buffer-synchronization]
 title = "Buffer synchronization"
+summary = "In upstream wlroots, one window’s unfinished GPU work can hold up redraws even on other monitors. These patches move the readiness check to that window’s update. The desktop can repaint with the window’s previous frame while the application is still drawing, and a finished frame can join the repaint without an extra wait for the compositor’s own previous draw."
 
 [group.commit-timing]
 title = "Commit timing"

@@ -14,6 +14,7 @@ anchors = { title = ["patches-in-this-fork"], topics = ["index", "bug-fixes"], s
 
 [section.frame-timing]
 title = "Frame timing"
+summary = "These patches help Gamescope pace queued frames against the display’s refresh using feedback from the host compositor. When a game or frame generator requests a presentation time, the fork uses that target to schedule delivery to the Wayland desktop. Gamescope sends presentation estimates to the game and hints about tearing and refresh policy to the host."
 description = "FIFO pacing, scheduled presentation, and guest and host feedback."
 groups = ["frame-pacing-and-scheduling", "presentation-feedback", "host-presentation-hints"]
 aliases = ["frame-presentation", "frame-delivery-and-adaptive-sync", "nested-wayland-backend"]
