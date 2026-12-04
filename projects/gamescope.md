@@ -237,6 +237,8 @@ Host applications and nested clients share clipboard and primary-selection text 
 
 ### XTEST input bridge
 
+Steam Input can send a controller’s emulated keystrokes and relative mouse movement to the desktop’s Xwayland server. The optional XTEST bridge forwards those controls to the game when Gamescope’s native Wayland window has keyboard focus.
+
 <a name="host-xtest-mouse"></a>**42.** [**Host XTEST input**](https://github.com/KogasaPls/gamescope/blob/56f366ab4325e69ebf3047357ec73206dfc6f7be/src/Backends/HostXTestInput.hpp) · *Feature*\
 An experimental XTEST bridge forwards relative motion and key events from host XTEST clients while Gamescope is focused. Enable it at startup with `GAMESCOPE_WAYLAND_XTEST_MOUSE=1` (requires XTEST, RECORD, and XI2). Requires patches [1](#patch-tests), [6](#modifier-forwarding), [17](#wayland-client-buffer), [40](#pointer-focus-churn) and [41](#host-selection-sync).
 

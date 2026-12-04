@@ -118,6 +118,7 @@ aliases = ["host-clipboard-and-automation"]
 
 [group.xtest-input-bridge]
 title = "XTEST input bridge"
+summary = "Steam Input can send a controller’s emulated keystrokes and relative mouse movement to the desktop’s Xwayland server. The optional XTEST bridge forwards those controls to the game when Gamescope’s native Wayland window has keyboard focus."
 
 [group.build-and-tests]
 title = "Build and tests"
