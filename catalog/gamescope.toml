@@ -78,6 +78,7 @@ title = "Output state"
 
 [group.display-color-and-hdr]
 title = "Display color and HDR"
+summary = "Enabling HDR in this fork adds HDR10 support for games even if an HDR-capable Wayland compositor reports SDR for the Gamescope window at startup. On HDR outputs, Gamescope switches between SDR and HDR to match the content. When compositing for an SDR output, Gamescope tone-maps HDR content."
 
 [group.pipewire-capture]
 title = "PipeWire capture"

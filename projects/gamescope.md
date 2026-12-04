@@ -99,6 +99,8 @@ The input, capture, and display-timing threads read output dimensions, refresh r
 <a name="color-and-capture"></a>
 ## Display color and HDR
 
+Enabling HDR in this fork adds HDR10 support for games even if an HDR-capable Wayland compositor reports SDR for the Gamescope window at startup. On HDR outputs, Gamescope switches between SDR and HDR to match the content. When compositing for an SDR output, Gamescope tone-maps HDR content.
+
 <a name="image-description-leak"></a>**14.** [**Image description cleanup**](https://github.com/KogasaPls/gamescope/commit/bdf5dc321a27327507faec495ad663fc68b11e54) · *Fix*\
 Destroying a Wayland plane releases its current color image description.
 
