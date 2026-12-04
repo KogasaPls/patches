@@ -68,6 +68,7 @@ title = "Buffer synchronization and reuse"
 
 [group.direct-scanout-and-compositing]
 title = "Direct scanout and compositing"
+summary = "The GPU can render into some memory layouts that the display hardware cannot read directly. A buffer allocated in one of those layouts can prevent direct scanout. These patches tell games which layouts the host can scan out and check each layout’s size limit when Gamescope allocates its own scanout buffers."
 
 [group.vulkan-compatibility]
 title = "Vulkan compatibility"

@@ -71,6 +71,8 @@ On hosts supporting DRM synchronization objects, Gamescope passes an acquire poi
 
 ### Direct scanout and compositing
 
+The GPU can render into some memory layouts that the display hardware cannot read directly. A buffer allocated in one of those layouts can prevent direct scanout. These patches tell games which layouts the host can scan out and check each layout’s size limit when Gamescope allocates its own scanout buffers.
+
 <a name="null-fb-present"></a>**12.** [**Framebuffer fallback**](https://github.com/KogasaPls/gamescope/commit/9ebb42fca8273c23606c38cbbf22b46e91bb1ba4) · *Fix*\
 Gamescope composites layers that lack a backend framebuffer and handles their textures safely when they reach the presentation path.
 
