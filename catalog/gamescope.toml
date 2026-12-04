@@ -164,6 +164,22 @@ summary = "Gamescope holds an image until the producer's presentation target eve
 source = "src/Utils/PresentTiming.h"
 symbol = "struct DeferredFifoLatch"
 
+[patch.nested-vrr-backpressure]
+topic = true
+title = "Adaptive-sync submission limit"
+group = "frame-pacing-and-scheduling"
+type = "fix"
+summary = "With adaptive sync, Gamescope holds a visible output while the host has not yet presented its latest frame, so a FIFO game image is not replaced during a short host stall. Mailbox games can still replace a ready image. An output the host is not showing, or one the host stops sampling for 100 ms, continues to submit so hidden windows keep making progress."
+source = "commit"
+
+[patch.nested-connector-timing]
+topic = true
+title = "Per-output pacing"
+group = "frame-pacing-and-scheduling"
+type = "fix"
+summary = "Each virtual output keeps its own refresh phase, repaint deadline, and presentation feedback, so fixed-refresh and adaptive-sync outputs can run at different rates in one session. Windows, menus, and child surfaces are paced by the output that paints them, and PipeWire capture follows the cadence of the output that owns the captured content."
+source = "commit"
+
 [patch.nested-feedback-content-plane]
 topic = true
 title = "Content-plane feedback"
@@ -180,6 +196,14 @@ type = "feature"
 summary = "Gamescope records host submissions and presentation results in one CSV file and can record incoming guest frames in another. Matching frame IDs connect a guest buffer commit to the host presentation for timing analysis."
 source = "commit"
 switches = { "GAMESCOPE_HOST_FRAME_LOG" = "Write host submission and presentation timing to a new CSV file at the supplied path.", "GAMESCOPE_GUEST_FRAME_LOG" = "Write guest buffer receipt times and frame IDs to a new CSV file at the supplied path." }
+
+[patch.nested-child-presentation]
+topic = true
+title = "Child surface presentation feedback"
+group = "presentation-feedback"
+type = "fix"
+summary = "Gamescope repaints the game's root window when a child surface maps or unmaps, and reports a presentation to a child surface only when an output actually showed its pixels. Feedback stays tied to the surface commit that supplied the frame, including synchronized commits that reuse one buffer."
+source = "commit"
 
 [patch.presentation-feedback-cancel]
 topic = true
