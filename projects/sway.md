@@ -57,7 +57,7 @@ Extends `mouse_warping none` to ignore a client's suggested cursor position when
 When only the hardware cursor changes under variable refresh (VRR), Sway can defer the display refresh for up to 1/30 s after the last content frame. This lets the cursor update go out with the next game frame, reducing extra refreshes that can cause visible brightness swings. Requires [the wlroots scene-content query](wlroots.md#scene-content-changes).
 
 <a name="adaptive-sync-auto"></a>**12.** [**Automatic output policy**](https://github.com/KogasaPls/sway/commit/99fd37b6ceb1978721356e0e0640fe3b5719672d) · *Feature*\
-Adds `adaptive_sync auto` so Sway switches a capable display to variable refresh for a fullscreen window and returns the desktop to fixed refresh. Requires patch [11](#vrr-cursor-pacing).
+Adds `adaptive_sync auto` so Sway switches a capable display to variable refresh for a fullscreen window and returns the desktop to fixed refresh. A client's output configuration test, such as `wlr-randr --dryrun`, succeeds when the configuration would apply with a fallback that turns adaptive sync off, because the apply succeeds the same way. Requires patch [11](#vrr-cursor-pacing).
 
 <a name="adaptive-sync-opt-in"></a>**13.** [**Per-window VRR permission**](https://github.com/KogasaPls/sway/commit/2b45ba0684465c6f9304ac1571f4112cd427b144) · *Feature*\
 Narrows `adaptive_sync auto` to fullscreen windows on the active workspace with `allow_adaptive_sync yes` while the session is unlocked. The `no` and `toggle` values revoke or flip permission. See [Per-launch adaptive sync](../features/adaptive-sync.md) for matching Gamescope's launch tag. Requires patch [12](#adaptive-sync-auto).

@@ -129,7 +129,7 @@ topic = true
 group = "adaptive-sync"
 type = "feature"
 title = "Automatic output policy"
-summary = "Adds `adaptive_sync auto` so Sway switches a capable display to variable refresh for a fullscreen window and returns the desktop to fixed refresh."
+summary = "Adds `adaptive_sync auto` so Sway switches a capable display to variable refresh for a fullscreen window and returns the desktop to fixed refresh. A client's output configuration test, such as `wlr-randr --dryrun`, succeeds when the configuration would apply with a fallback that turns adaptive sync off, because the apply succeeds the same way."
 topic = true
 
 [patch.adaptive-sync-opt-in]
