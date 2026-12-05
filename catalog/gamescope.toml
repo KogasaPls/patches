@@ -132,7 +132,7 @@ type = "feature"
 summary = "With `--adaptive-sync`, Gamescope tags its outer Wayland window when creating it so a host supporting toplevel tagging can match the `adaptive-sync` tag in a [per-window VRR rule](../features/adaptive-sync.md). The patch raises the `wayland-protocols` build requirement to 1.43."
 source = "src/Backends/WaylandBackend.cpp"
 symbol = "xdg_toplevel_tag_manager_v1_set_toplevel_tag("
-switches = { "--adaptive-sync" = "Send the launch tag when the host supports toplevel tagging." }
+switches = { "--adaptive-sync" = "Enable adaptive sync where available (upstream). On a Wayland host with toplevel tagging, this option also tags the Gamescope window." }
 
 [patch.adaptive-sync-fifo-cap]
 topic = true
@@ -353,7 +353,7 @@ title = "Capture size and rate limits"
 group = "pipewire-capture"
 summary = "The `--pipewire-capture-size` and `--pipewire-capture-fps` options cap the stream's dimensions and frame rate while the game keeps its own display resolution and refresh rate."
 source = "commit"
-switches = { "--pipewire-capture-size WIDTHxHEIGHT" = "Bound the capture size while preserving aspect ratio.", "--pipewire-capture-fps FPS" = "Cap capture cadence independently of display refresh." }
+switches = { "--pipewire-capture-size WIDTHxHEIGHT" = "Bound the capture size while preserving aspect ratio. Both dimensions must be positive even integers.", "--pipewire-capture-fps FPS" = "Cap capture cadence independently of display refresh." }
 
 [patch.capture-tonemap]
 topic = true
@@ -361,15 +361,15 @@ title = "HDR capture tone mapping"
 group = "capture-tone-mapping"
 summary = "Console variables set the SDR white level in PipeWire recordings and screenshots of HDR content. An optional BT.2390 roll-off preserves bright detail that would otherwise clip."
 source = "commit"
-switches = { "capture_sdr_white_nits" = "Set the luminance mapped to white. The default is 500 nits.", "capture_hdr_peak_nits" = "Set the source peak for BT.2390 highlight roll-off. Zero disables roll-off.", "capture_tonemap_operator" = "Choose luma (1), independent channels (2), or maximum channel (3, the default)." }
+switches = { "capture_sdr_white_nits" = "Set the luminance mapped to white. The default is 500 nits.", "capture_hdr_peak_nits" = "Set the source peak for BT.2390 highlight roll-off. Roll-off requires a finite peak above SDR white.", "capture_tonemap_operator" = "Choose how BT.2390 rolls off highlights. Use 1 for luma, 2 for independent channels, or 3 for the maximum channel (default). Values outside 1–3, including 0, select the maximum channel." }
 
 [patch.pipewire-device-local]
 topic = true
 title = "Device-local capture buffers"
 group = "pipewire-capture"
-summary = "With `gamescope_pipewire_device_local=1`, direct PipeWire DMA-BUF capture prefers GPU-local textures and falls back to host-visible memory when needed."
+summary = "Direct PipeWire DMA-BUF capture can use GPU-local textures and fall back to host-visible memory if allocation fails. Upstream Gamescope accepts console variables in the environment as `gamescope_<convar>=<value>` and evaluates the value as Lua. Use `true` or `false` for boolean variables. Bare `yes` and `on` do not enable them. The `pipewire_device_local` variable also accepts numeric `1` and `0`."
 source = "src/pipewire_device_local.hpp"
-switches = { "gamescope_pipewire_device_local=1" = "Prefer device-local memory for DMA-BUF capture in builds with scripting support." }
+switches = { "gamescope_pipewire_device_local=1" = "Set the `pipewire_device_local` console variable at startup. Use `1` or `true` to prefer GPU-local memory, `0` or `false` for host-visible memory. Changing the console variable takes effect the next time PipeWire allocates a capture buffer." }
 
 [patch.pipewire-async-capture]
 topic = true
@@ -543,7 +543,7 @@ group = "pointer-confinement"
 type = "change"
 summary = "On Wayland, `--force-grab-cursor` confines a visible cursor to the nested window and locks it only for relative input, leaving the host free to draw the visible cursor on its own hardware plane."
 source = "commit"
-switches = { "--force-grab-cursor" = "Confine the host pointer in visible-cursor mode and lock it in relative mode." }
+switches = { "--force-grab-cursor" = "Upstream keeps the pointer in relative mode. On Wayland this fork confines the visible cursor to the window and locks the pointer during relative input." }
 
 [patch.host-selection-sync]
 topic = true

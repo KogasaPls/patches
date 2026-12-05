@@ -150,7 +150,7 @@ Gamescope stops the PipeWire thread before tearing down the backend so a late fo
 The `--pipewire-capture-size` and `--pipewire-capture-fps` options cap the stream's dimensions and frame rate while the game keeps its own display resolution and refresh rate. Requires patches [16](#pipewire-capture-pacing), [23](#pipewire-shutdown) and [34](#track-app-size).
 
 <a name="pipewire-device-local"></a>**45.** [**Device-local capture buffers**](https://github.com/KogasaPls/gamescope/blob/8490fd0775caf89ad6c177dca7178e9113c8e5d2/src/pipewire_device_local.hpp) · *Feature*\
-With `gamescope_pipewire_device_local=1`, direct PipeWire DMA-BUF capture prefers GPU-local textures and falls back to host-visible memory when needed. Requires patches [22](#pipewire-failed-buffers) and [44](#pipewire-capture-limits).
+Direct PipeWire DMA-BUF capture can use GPU-local textures and fall back to host-visible memory if allocation fails. Upstream Gamescope accepts console variables in the environment as `gamescope_<convar>=<value>` and evaluates the value as Lua. Use `true` or `false` for boolean variables. Bare `yes` and `on` do not enable them. The `pipewire_device_local` variable also accepts numeric `1` and `0`. Requires patches [22](#pipewire-failed-buffers) and [44](#pipewire-capture-limits).
 
 <a name="pipewire-async-capture"></a>**46.** [**Asynchronous capture**](https://github.com/KogasaPls/gamescope/commit/18c3beeb35029629884511970e845a296156a30a) · *Feature*\
 The PipeWire worker publishes completed capture frames asynchronously so Gamescope can keep processing display events while the GPU finishes the copy. Requires patch [44](#pipewire-capture-limits).
@@ -270,11 +270,11 @@ The build restricts fast-math compiler flags to the color lookup-table code so t
 
 | Setting | Effect | Patch |
 | --- | --- | --- |
-| `--adaptive-sync` | Send the launch tag when the host supports toplevel tagging. | [Per-launch adaptive sync](#adaptive-sync-launch-tag) |
+| `--adaptive-sync` | Enable adaptive sync where available (upstream). On a Wayland host with toplevel tagging, this option also tags the Gamescope window. | [Per-launch adaptive sync](#adaptive-sync-launch-tag) |
 | `--exit-when-empty[=seconds]` | Set the grace period after the last window closes. The default with the option enabled is 30 seconds. | [Empty-window timeout](#exit-when-empty) |
-| `--force-grab-cursor` | Confine the host pointer in visible-cursor mode and lock it in relative mode. | [Visible cursor confinement](#confine-forced-grab) |
+| `--force-grab-cursor` | Upstream keeps the pointer in relative mode. On Wayland this fork confines the visible cursor to the window and locks the pointer during relative input. | [Visible cursor confinement](#confine-forced-grab) |
 | `--pipewire-capture-fps FPS` | Cap capture cadence independently of display refresh. | [Capture size and rate limits](#pipewire-capture-limits) |
-| `--pipewire-capture-size WIDTHxHEIGHT` | Bound the capture size while preserving aspect ratio. | [Capture size and rate limits](#pipewire-capture-limits) |
+| `--pipewire-capture-size WIDTHxHEIGHT` | Bound the capture size while preserving aspect ratio. Both dimensions must be positive even integers. | [Capture size and rate limits](#pipewire-capture-limits) |
 | `--track-app-size` | Follow the focused app's window size. | [Window size tracking](#track-app-size) |
 
 #### Environment variables
@@ -284,15 +284,15 @@ The build restricts fast-math compiler flags to the color lookup-table code so t
 | `GAMESCOPE_GUEST_FRAME_LOG` | Write guest buffer receipt times and frame IDs to a new CSV file at the supplied path. | [Guest and host frame logging](#nested-host-frame-log) |
 | `GAMESCOPE_HOST_FRAME_LOG` | Write host submission and presentation timing to a new CSV file at the supplied path. | [Guest and host frame logging](#nested-host-frame-log) |
 | `GAMESCOPE_WAYLAND_XTEST_MOUSE=1` | Enable the XTEST input bridge at startup. | [Host XTEST input](#host-xtest-mouse) |
-| `gamescope_pipewire_device_local=1` | Prefer device-local memory for DMA-BUF capture in builds with scripting support. | [Device-local capture buffers](#pipewire-device-local) |
+| `gamescope_pipewire_device_local=1` | Set the `pipewire_device_local` console variable at startup. Use `1` or `true` to prefer GPU-local memory, `0` or `false` for host-visible memory. Changing the console variable takes effect the next time PipeWire allocates a capture buffer. | [Device-local capture buffers](#pipewire-device-local) |
 
 #### Console variables
 
 | Setting | Effect | Patch |
 | --- | --- | --- |
-| `capture_hdr_peak_nits` | Set the source peak for BT.2390 highlight roll-off. Zero disables roll-off. | [HDR capture tone mapping](#capture-tonemap) |
+| `capture_hdr_peak_nits` | Set the source peak for BT.2390 highlight roll-off. Roll-off requires a finite peak above SDR white. | [HDR capture tone mapping](#capture-tonemap) |
 | `capture_sdr_white_nits` | Set the luminance mapped to white. The default is 500 nits. | [HDR capture tone mapping](#capture-tonemap) |
-| `capture_tonemap_operator` | Choose luma (1), independent channels (2), or maximum channel (3, the default). | [HDR capture tone mapping](#capture-tonemap) |
+| `capture_tonemap_operator` | Choose how BT.2390 rolls off highlights. Use 1 for luma, 2 for independent channels, or 3 for the maximum channel (default). Values outside 1–3, including 0, select the maximum channel. | [HDR capture tone mapping](#capture-tonemap) |
 | `shutdown_grace_period_ms <ms>` | Set the shutdown grace period in milliseconds. The default is 10000 and zero exits immediately. | [Ordered shutdown](#ordered-shutdown) |
 | `track_app_size_debug 1` | Log viewport changes. | [Window size tracking](#track-app-size) |
 | `wayland_explicit_sync` | Use host DRM synchronization objects when available. Enabled by default. | [Explicit host synchronization](#nested-host-syncobj) |
