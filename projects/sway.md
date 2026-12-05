@@ -14,10 +14,10 @@ To apply the full stack, follow the patch numbers across sections.
 ### Splits and tiling
 
 <a name="normalize-split-wrappers"></a>**1.** [**Split normalization**](https://github.com/KogasaPls/sway/commit/b3ec76a74b33b72c9d42ac2e3c1100766053262c) · *Change*\
-Removes empty or redundant wrapper containers after a move without flattening nested split groups, while preserving splits created explicitly with the `split` command.
+After a move, Sway automatically removes empty or redundant wrapper containers while preserving nested split groups and explicitly created split containers. This cleanup has no configuration command.
 
 <a name="long-side-autotiling"></a>**2.** [**Long-side tiling**](https://github.com/KogasaPls/sway/commit/1273c607b57bb3748693371ed1a4bc8f05ff44c9) · *Feature*\
-Splits the focused container along its longer axis when a new window opens or a floating window returns to tiling. Requires patch [1](#normalize-split-wrappers).
+On every workspace, a new tiled window or a window returning from floating splits the focused container along its longer axis. From the second window onward this takes precedence over `default_orientation`. Tabbed and stacked containers keep their layout. There is no configuration command for long-side tiling. Requires patch [1](#normalize-split-wrappers).
 
 ### Moves and swaps
 
@@ -35,7 +35,7 @@ Rejects `swap` commands targeting a child inside a hidden scratchpad container b
 ### Keyboard focus
 
 <a name="xwayland-or-focus-gate"></a>**6.** [**Xwayland focus gate**](https://github.com/KogasaPls/sway/commit/bf53ca9c606f626a07b75659244348939babf31a) · *Fix*\
-Prevents a newly mapped X11 override-redirect window from taking keyboard focus away from another client or an exclusive layer; clicking the window still focuses it.
+While a view has keyboard focus, an X11 override-redirect window can take focus on map only if the X server reports a client process ID matching that view’s. An unknown PID keeps focus on the current view. An exclusive keyboard layer also keeps focus. Clicking the window can still focus it. The map-time rule has no configuration command.
 
 <a name="exclusive-layer-refocus"></a>**8.** [**Exclusive-layer refocus**](https://github.com/KogasaPls/sway/commit/82819726997f2d08c7aea3d67a35e31ac274c9c7) · *Fix*\
 Launchers such as `fuzzel` can request exclusive keyboard focus through Wayland layer-shell. Sway avoids redundant refocusing on pointer motion so the launcher keeps the keyboard and stays open.
@@ -49,12 +49,12 @@ Computes keyboard exclusivity directly from the focused layer so rearranging an 
 ### Pointer constraints
 
 <a name="no-constraint-hint-warp"></a>**7.** [**Pointer-constraint warp suppression**](https://github.com/KogasaPls/sway/commit/ce8e8d92653940a5222486dc7bdef29eb7a3df6e) · *Change*\
-Extends `mouse_warping none` to ignore a client's suggested cursor position when releasing a pointer constraint.
+With `mouse_warping none`, Sway ignores a client’s suggested cursor position when releasing a pointer constraint. The default `mouse_warping output` keeps upstream behavior. Constraint hints have no separate setting.
 
 ## Adaptive sync
 
 <a name="vrr-cursor-pacing"></a>**11.** [**VRR cursor pacing**](https://github.com/KogasaPls/sway/commit/623037d96067a66a4531b7a78de58848482e21b2) · *Fix*\
-When only the hardware cursor changes under variable refresh (VRR), Sway can defer the display refresh for up to 1/30 s after the last content frame. This lets the cursor update go out with the next game frame, reducing extra refreshes that can cause visible brightness swings. Requires [the wlroots scene-content query](wlroots.md#scene-content-changes).
+While adaptive sync is active on an output, Sway can defer a hardware-cursor-only refresh for up to 1/30 s after the last content frame. This fixed interval lets the next game frame carry the cursor update and reduces extra refreshes that can cause brightness swings. Requires [the wlroots scene-content query](wlroots.md#scene-content-changes).
 
 <a name="adaptive-sync-auto"></a>**12.** [**Automatic output policy**](https://github.com/KogasaPls/sway/commit/99fd37b6ceb1978721356e0e0640fe3b5719672d) · *Feature*\
 Adds `adaptive_sync auto` so Sway switches a capable display to variable refresh for a fullscreen window and returns the desktop to fixed refresh. A client's output configuration test, such as `wlr-randr --dryrun`, succeeds when the configuration would apply with a fallback that turns adaptive sync off, because the apply succeeds the same way. Requires patch [11](#vrr-cursor-pacing).

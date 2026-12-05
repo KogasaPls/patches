@@ -54,14 +54,14 @@ title = "Surface timing"
 group = "splits-and-tiling"
 type = "feature"
 title = "Long-side tiling"
-summary = "Splits the focused container along its longer axis when a new window opens or a floating window returns to tiling."
+summary = "On every workspace, a new tiled window or a window returning from floating splits the focused container along its longer axis. From the second window onward this takes precedence over `default_orientation`. Tabbed and stacked containers keep their layout. There is no configuration command for long-side tiling."
 topic = true
 
 [patch.normalize-split-wrappers]
 group = "splits-and-tiling"
 type = "change"
 title = "Split normalization"
-summary = "Removes empty or redundant wrapper containers after a move without flattening nested split groups, while preserving splits created explicitly with the `split` command."
+summary = "After a move, Sway automatically removes empty or redundant wrapper containers while preserving nested split groups and explicitly created split containers. This cleanup has no configuration command."
 topic = true
 
 [patch.fullscreen-split-move-crash]
@@ -107,7 +107,7 @@ topic = true
 group = "keyboard-focus"
 type = "fix"
 title = "Xwayland focus gate"
-summary = "Prevents a newly mapped X11 override-redirect window from taking keyboard focus away from another client or an exclusive layer; clicking the window still focuses it."
+summary = "While a view has keyboard focus, an X11 override-redirect window can take focus on map only if the X server reports a client process ID matching that view’s. An unknown PID keeps focus on the current view. An exclusive keyboard layer also keeps focus. Clicking the window can still focus it. The map-time rule has no configuration command."
 topic = true
 
 [patch.exclusive-layer-derived]
@@ -122,7 +122,7 @@ topic = true
 group = "pointer-constraints"
 type = "change"
 title = "Pointer-constraint warp suppression"
-summary = "Extends `mouse_warping none` to ignore a client's suggested cursor position when releasing a pointer constraint."
+summary = "With `mouse_warping none`, Sway ignores a client’s suggested cursor position when releasing a pointer constraint. The default `mouse_warping output` keeps upstream behavior. Constraint hints have no separate setting."
 topic = true
 
 [patch.adaptive-sync-auto]
@@ -143,7 +143,7 @@ topic = true
 group = "adaptive-sync"
 type = "fix"
 title = "VRR cursor pacing"
-summary = "When only the hardware cursor changes under variable refresh (VRR), Sway can defer the display refresh for up to 1/30 s after the last content frame. This lets the cursor update go out with the next game frame, reducing extra refreshes that can cause visible brightness swings."
+summary = "While adaptive sync is active on an output, Sway can defer a hardware-cursor-only refresh for up to 1/30 s after the last content frame. This fixed interval lets the next game frame carry the cursor update and reduces extra refreshes that can cause brightness swings."
 requires-project = ["[the wlroots scene-content query](wlroots.md#scene-content-changes)"]
 topic = true
 
