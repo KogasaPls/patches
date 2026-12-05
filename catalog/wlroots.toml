@@ -66,24 +66,27 @@ title = "Timestamped surface commits"
 group = "commit-timing"
 type = "feature"
 summary = "Implements `commit-timing-v1`. wlroots keeps the current surface contents while waiting for the earliest permitted presentation time and any pending acquire fences. Commits stay in queue order even if a later one specifies an earlier time. With fence deferral disabled, a timed parent commit can pick up a later synchronized child state."
+relations = { "Adapted from" = "[Sergio Gómez’s wlroots merge request !4617](https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4617) (the fork holds commits until their exact target and keeps them queued if the timer object is destroyed)" }
 
 [patch.monotonic-nanoseconds]
 title = "Monotonic nanosecond clock"
 group = "commit-timing"
 type = "change"
 summary = "Provides the nanosecond monotonic clock helper used to compare `commit-timing-v1` targets against the current time."
+relations = { "Imported from" = "[Sergio Gómez’s wlroots merge request !4617](https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4617) (the clock helper is unchanged)" }
 
 [patch.timer-primary-output]
 title = "Timer output tracking"
 group = "commit-timing"
 type = "change"
 summary = "Associates each scene commit timer with the surface's primary output for diagnostics. The earliest permitted commit time still applies before an output is assigned."
+relations = { "Adapted from" = "[Sergio Gómez’s wlroots merge request !4617](https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4617) (the fork gives each scene timer its own destroy listener)" }
 
 [patch.scene-content-changes]
 title = "Scene-content query"
 group = "scene-damage"
 type = "feature"
-summary = "Adds `wlr_scene_output_content_changed()` to report scene damage and pending gamma changes so Sway can distinguish a content frame from a cursor-only update during [VRR cursor pacing](sway.md#vrr-cursor-pacing)."
+summary = "Adds `wlr_scene_output_content_changed()` so Sway can distinguish a content frame from a cursor-only update during [VRR cursor pacing](sway.md#vrr-cursor-pacing). A gamma lookup-table change stays pending until an output commit applies it, including when a previously prepared output state is rejected or abandoned."
 
 [patch.fractional-damage-bounds]
 title = "Fractional-scale damage clipping"

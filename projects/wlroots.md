@@ -33,13 +33,13 @@ Skips the implicit wait when the only pending fence on a client DMA-BUF came fro
 ### Commit timing
 
 <a name="monotonic-nanoseconds"></a>**9.** [**Monotonic nanosecond clock**](https://github.com/KogasaPls/wlroots/commit/70135457f8a1e876c3712e89988a210b627b5f0c) · *Change*\
-Provides the nanosecond monotonic clock helper used to compare `commit-timing-v1` targets against the current time.
+Provides the nanosecond monotonic clock helper used to compare `commit-timing-v1` targets against the current time. Imported from [Sergio Gómez’s wlroots merge request !4617](https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4617) (the clock helper is unchanged).
 
 <a name="timed-surface-commits"></a>**10.** [**Timestamped surface commits**](https://github.com/KogasaPls/wlroots/commit/c48017f6176370c33fe97362c5464b8b70433434) · *Feature*\
-Implements `commit-timing-v1`. wlroots keeps the current surface contents while waiting for the earliest permitted presentation time and any pending acquire fences. Commits stay in queue order even if a later one specifies an earlier time. With fence deferral disabled, a timed parent commit can pick up a later synchronized child state. Requires patches [4](#implicit-buffer-acquires), [6](#scene-content-changes) and [9](#monotonic-nanoseconds).
+Implements `commit-timing-v1`. wlroots keeps the current surface contents while waiting for the earliest permitted presentation time and any pending acquire fences. Commits stay in queue order even if a later one specifies an earlier time. With fence deferral disabled, a timed parent commit can pick up a later synchronized child state. Adapted from [Sergio Gómez’s wlroots merge request !4617](https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4617) (the fork holds commits until their exact target and keeps them queued if the timer object is destroyed). Requires patches [4](#implicit-buffer-acquires), [6](#scene-content-changes) and [9](#monotonic-nanoseconds).
 
 <a name="timer-primary-output"></a>**11.** [**Timer output tracking**](https://github.com/KogasaPls/wlroots/commit/f9ac624a94a30220f232e4bb7a2a1f5af51c2f4b) · *Change*\
-Associates each scene commit timer with the surface's primary output for diagnostics. The earliest permitted commit time still applies before an output is assigned. Requires patch [10](#timed-surface-commits).
+Associates each scene commit timer with the surface's primary output for diagnostics. The earliest permitted commit time still applies before an output is assigned. Adapted from [Sergio Gómez’s wlroots merge request !4617](https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4617) (the fork gives each scene timer its own destroy listener). Requires patch [10](#timed-surface-commits).
 
 ## Output updates
 
@@ -47,7 +47,7 @@ Associates each scene commit timer with the surface's primary output for diagnos
 ### Scene damage
 
 <a name="scene-content-changes"></a>**6.** [**Scene-content query**](https://github.com/KogasaPls/wlroots/commit/d788abf1c57ca49330c62ad31068a1c9b0e535fe) · *Feature*\
-Adds `wlr_scene_output_content_changed()` to report scene damage and pending gamma changes so Sway can distinguish a content frame from a cursor-only update during [VRR cursor pacing](sway.md#vrr-cursor-pacing).
+Adds `wlr_scene_output_content_changed()` so Sway can distinguish a content frame from a cursor-only update during [VRR cursor pacing](sway.md#vrr-cursor-pacing). A gamma lookup-table change stays pending until an output commit applies it, including when a previously prepared output state is rejected or abandoned.
 
 <a name="fractional-damage-bounds"></a>**13.** [**Fractional-scale damage clipping**](https://github.com/KogasaPls/wlroots/commit/e23f666fe79116dcb13144e0638bcc239936dd58) · *Fix*\
 Clips damage to the affected output or drawn buffer when applying fractional-scale rounding and filter padding, so redraws near a display edge do not wake an adjacent monitor. Requires patch [8](#output-image-description).
