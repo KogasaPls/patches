@@ -6,7 +6,7 @@ Sway can reserve variable refresh rate (VRR) for selected fullscreen application
 
 | Component | Required behavior |
 | --- | --- |
-| [Gamescope launch tag](../projects/gamescope.md#adaptive-sync-launch-tag) | Sets the `adaptive-sync` tag at window creation on hosts supporting `xdg-toplevel-tag-v1`. |
+| [Gamescope launch tag](../projects/gamescope.md#adaptive-sync-launch-tag) | Sends the `adaptive-sync` tag at the first configure on hosts supporting `xdg-toplevel-tag-v1`. |
 | [Sway per-window permission](../projects/sway.md#adaptive-sync-opt-in) | Under `adaptive_sync auto`, enables VRR only for permitted fullscreen windows on the active workspace while the session is unlocked. Includes [cursor pacing](../projects/sway.md#vrr-cursor-pacing). |
 | [wlroots scene-content query](../projects/wlroots.md#scene-content-changes) | Required to build Sway's cursor-pacing patch, which distinguishes new scene content from cursor-only updates. |
 
@@ -29,7 +29,7 @@ Run the game in a fullscreen Gamescope Wayland window (replace `GAME` with its e
 gamescope --backend wayland --fullscreen --adaptive-sync -- GAME
 ```
 
-The tag is set once when the outer window is created; changing Gamescope's runtime preference later does not retag an existing window.
+Gamescope reads the `adaptive_sync` console variable when it creates an outer window and sends the tag at that window’s first configure. A window created later uses the value in effect at its own creation. Existing windows keep their original tag state.
 
 | Command | Field to check | What it shows |
 | --- | --- | --- |

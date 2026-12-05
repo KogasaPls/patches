@@ -129,7 +129,7 @@ topic = true
 title = "Per-launch adaptive sync"
 group = "host-presentation-hints"
 type = "feature"
-summary = "With `--adaptive-sync`, Gamescope tags its outer Wayland window when creating it so a host supporting toplevel tagging can match the `adaptive-sync` tag in a [per-window VRR rule](../features/adaptive-sync.md). The patch raises the `wayland-protocols` build requirement to 1.43."
+summary = "Gamescope reads the `adaptive_sync` console variable when it creates each outer Wayland window. When enabled, for example by `--adaptive-sync`, Gamescope sends the `adaptive-sync` tag at that window’s first configure. A host with toplevel tagging can use it in a [per-window VRR rule](../features/adaptive-sync.md). The patch raises the `wayland-protocols` build requirement to 1.43."
 source = "src/Backends/WaylandBackend.cpp"
 symbol = "xdg_toplevel_tag_manager_v1_set_toplevel_tag("
 switches = { "--adaptive-sync" = "Enable adaptive sync where available (upstream). On a Wayland host with toplevel tagging, this option also tags the Gamescope window." }
@@ -308,7 +308,7 @@ topic = true
 title = "HDR10 for Vulkan and DXVK"
 group = "display-color-and-hdr"
 type = "fix"
-summary = "When HDR is enabled and the host accepts HDR10, Gamescope offers HDR10 to Vulkan and DXVK clients even if the host initially prefers SDR."
+summary = "With `--hdr-enabled`, Gamescope offers HDR10 to Vulkan and DXVK clients when the Wayland host’s color-management protocol accepts HDR10, even if the physical output stays SDR."
 source = "src/hdr_client_offer.hpp"
 
 [patch.content-driven-hdr]
@@ -414,7 +414,7 @@ topic = true
 title = "Launcher handoff"
 group = "the-outer-window"
 type = "fix"
-summary = "A launcher and the game it starts share one outer window. Gamescope keeps that window mapped with a black frame while no client has focus, preserving its tile between the launcher closing and the game opening."
+summary = "In every nested Wayland session, Gamescope keeps its outer window mapped with a black frame while no client has focus. This preserves its tile between a launcher closing and the game opening. After the last client closes, the black window stays until another client takes focus or Gamescope exits. The window-size tracking patch is a build prerequisite. The behavior also applies with `--track-app-size` off."
 source = "commit"
 
 [patch.fullscreen-null-connector]
@@ -460,7 +460,7 @@ title = "Empty-window timeout"
 group = "process-lifetime"
 summary = "With `--exit-when-empty`, Gamescope starts a grace period once the last displayable window closes and exits if none returns, even when a launcher leaves helper processes running."
 source = "commit"
-switches = { "--exit-when-empty[=seconds]" = "Set the grace period after the last window closes. The default with the option enabled is 30 seconds." }
+switches = { "--exit-when-empty[=seconds]" = "Start shutdown after the last displayable window has been gone for this long (default 30 seconds). With the default shutdown grace period, surviving descendants receive SIGKILL 10 seconds later." }
 
 [patch.proc-stat-parse]
 topic = true
@@ -474,10 +474,10 @@ source = "commit"
 topic = true
 title = "Ordered shutdown"
 group = "process-lifetime"
-summary = "On shutdown, Gamescope asks launched processes to exit while Xwayland is still running; a timeout or a second termination signal forces immediate exit."
+summary = "On shutdown, Gamescope sends SIGTERM to its direct children while Xwayland is still running. It sends SIGKILL to surviving descendants after 10 seconds by default, or on a second termination signal. Set `shutdown_grace_period_ms 0` to disable this escalation. Upstream tears down the display, sends SIGTERM to its descendants, and waits indefinitely."
 relations = { "Adapted from" = "[connormclaud's PR #2498](https://github.com/ValveSoftware/gamescope/pull/2498/files)" }
 source = "commit"
-switches = { "shutdown_grace_period_ms=<ms>" = "Set the shutdown grace period in milliseconds. The default is 10000 and zero exits immediately." }
+switches = { "shutdown_grace_period_ms=<ms>" = "Set the time before SIGKILL in milliseconds (default 10000). Zero disables the grace period and forced termination." }
 
 [patch.wayland-error-shutdown]
 topic = true
@@ -541,7 +541,7 @@ topic = true
 title = "Visible cursor confinement"
 group = "pointer-confinement"
 type = "change"
-summary = "On Wayland, `--force-grab-cursor` confines a visible cursor to the nested window and locks it only for relative input, leaving the host free to draw the visible cursor on its own hardware plane."
+summary = "On Wayland, `--force-grab-cursor` confines a visible cursor to the nested window and locks it only for relative input, leaving the host free to draw the visible cursor on its own hardware plane. On this backend there is no switch to restore upstream’s always-relative behavior."
 source = "commit"
 switches = { "--force-grab-cursor" = "Upstream keeps the pointer in relative mode. On Wayland this fork confines the visible cursor to the window and locks the pointer during relative input." }
 
@@ -550,7 +550,7 @@ topic = true
 title = "Clipboard and primary selection"
 group = "clipboard-sharing"
 type = "feature"
-summary = "Host applications and nested clients share clipboard and primary-selection text through Wayland data control. The patch raises the `wayland-protocols` build requirement to 1.39; [Build and tests](#build-and-tests) gives the requirement of the full stack."
+summary = "On a Wayland host with data control, clipboard and primary-selection text are shared automatically. Gamescope reads each new host text selection into the nested session, even without keyboard focus, up to a limit of 4 MiB per transfer. Sharing has no runtime switch. This patch requires `wayland-protocols` 1.39. See [Build and tests](#build-and-tests) for the full stack’s requirements."
 source = "src/Backends/WaylandSelection.cpp"
 
 [patch.host-xtest-mouse]

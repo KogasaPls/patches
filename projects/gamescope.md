@@ -63,7 +63,7 @@ For fullscreen frames, Gamescope forwards the client's tearing preference throug
 Gamescope marks its outer window as game content through `wp_content_type_v1` so the host desktop can use that hint when choosing scheduling or refresh policy. Requires patch [38](#tearing-hints).
 
 <a name="adaptive-sync-launch-tag"></a>**43.** [**Per-launch adaptive sync**](https://github.com/KogasaPls/gamescope/blob/eb3a493d670516c07daafd314c81a89bcdfa5382/src/Backends/WaylandBackend.cpp#L2272) · *Feature*\
-With `--adaptive-sync`, Gamescope tags its outer Wayland window when creating it so a host supporting toplevel tagging can match the `adaptive-sync` tag in a [per-window VRR rule](../features/adaptive-sync.md). The patch raises the `wayland-protocols` build requirement to 1.43. Requires patch [41](#host-selection-sync).
+Gamescope reads the `adaptive_sync` console variable when it creates each outer Wayland window. When enabled, for example by `--adaptive-sync`, Gamescope sends the `adaptive-sync` tag at that window’s first configure. A host with toplevel tagging can use it in a [per-window VRR rule](../features/adaptive-sync.md). The patch raises the `wayland-protocols` build requirement to 1.43. Requires patch [41](#host-selection-sync).
 
 ## Rendering and scanout
 
@@ -123,7 +123,7 @@ Gamescope checks the host's advertised color-management features individually so
 Nested Wayland output follows the content's HDR state and requests a fresh frame when the transfer function changes.
 
 <a name="hdr-offer-from-host"></a>**47.** [**HDR10 for Vulkan and DXVK**](https://github.com/KogasaPls/gamescope/blob/527da56e5f785facd658167c8f8a4f016da75be6/src/hdr_client_offer.hpp) · *Fix*\
-When HDR is enabled and the host accepts HDR10, Gamescope offers HDR10 to Vulkan and DXVK clients even if the host initially prefers SDR. Requires patches [1](#patch-tests), [7](#format32-long), [32](#color-manager-gate) and [42](#host-xtest-mouse).
+With `--hdr-enabled`, Gamescope offers HDR10 to Vulkan and DXVK clients when the Wayland host’s color-management protocol accepts HDR10, even if the physical output stays SDR. Requires patches [1](#patch-tests), [7](#format32-long), [32](#color-manager-gate) and [42](#host-xtest-mouse).
 
 <a name="recording-and-screenshots"></a>
 <a name="capture-and-screenshots"></a>
@@ -174,7 +174,7 @@ After an output connector is destroyed, Gamescope ignores fullscreen shortcuts f
 With `--track-app-size`, the floating outer window resizes to match the focused client window (implying `--max-scale 1`). Requires patches [1](#patch-tests), [12](#null-fb-present) and [23](#pipewire-shutdown).
 
 <a name="keep-toplevel-mapped"></a>**36.** [**Launcher handoff**](https://github.com/KogasaPls/gamescope/commit/21c661eed715e40ddf4e0ad2e49a965ecc6f9a3b) · *Fix*\
-A launcher and the game it starts share one outer window. Gamescope keeps that window mapped with a black frame while no client has focus, preserving its tile between the launcher closing and the game opening. Requires patch [34](#track-app-size).
+In every nested Wayland session, Gamescope keeps its outer window mapped with a black frame while no client has focus. This preserves its tile between a launcher closing and the game opening. After the last client closes, the black window stays until another client takes focus or Gamescope exits. The window-size tracking patch is a build prerequisite. The behavior also applies with `--track-app-size` off. Requires patch [34](#track-app-size).
 
 <a name="client-windows"></a>
 ### X11 windows and properties
@@ -199,7 +199,7 @@ Fractional-scale coordinate conversion preserves negative subsurface positions s
 Process tracking handles executable names containing spaces or parentheses and distinguishes zombie processes from multithreaded processes still running. Adapted from [connormclaud's PR #2498](https://github.com/ValveSoftware/gamescope/pull/2498/files) (process-tracking changes only). Requires patch [1](#patch-tests).
 
 <a name="ordered-shutdown"></a>**25.** [**Ordered shutdown**](https://github.com/KogasaPls/gamescope/commit/8f6f719eae87d0a705ccd18cf3ba1a3fc417927f) · *Fix*\
-On shutdown, Gamescope asks launched processes to exit while Xwayland is still running; a timeout or a second termination signal forces immediate exit. Adapted from [connormclaud's PR #2498](https://github.com/ValveSoftware/gamescope/pull/2498/files). Requires patches [1](#patch-tests) and [24](#proc-stat-parse).
+On shutdown, Gamescope sends SIGTERM to its direct children while Xwayland is still running. It sends SIGKILL to surviving descendants after 10 seconds by default, or on a second termination signal. Set `shutdown_grace_period_ms 0` to disable this escalation. Upstream tears down the display, sends SIGTERM to its descendants, and waits indefinitely. Adapted from [connormclaud's PR #2498](https://github.com/ValveSoftware/gamescope/pull/2498/files). Requires patches [1](#patch-tests) and [24](#proc-stat-parse).
 
 <a name="wayland-error-shutdown"></a>**26.** [**Host disconnect handling**](https://github.com/KogasaPls/gamescope/commit/57519dfd629291cd9d388d44415868db5247c2f0) · *Fix*\
 If the host Wayland connection drops, Gamescope starts an orderly shutdown and releases host-held buffers so clients can keep presenting during the grace period. Adapted from [adamsjo95's PR #2393](https://github.com/ValveSoftware/gamescope/pull/2393). Requires patch [25](#ordered-shutdown).
@@ -236,13 +236,13 @@ At fractional scales, Gamescope scales the host cursor and hotspot together, reu
 Pointer confinement ignores empty regions and clamps the pointer to a valid point when confinement starts or motion begins outside the region. Requires patch [1](#patch-tests).
 
 <a name="confine-forced-grab"></a>**51.** [**Visible cursor confinement**](https://github.com/KogasaPls/gamescope/commit/b0979c3b88cf78246d7f29d09fa715388159b341) · *Change*\
-On Wayland, `--force-grab-cursor` confines a visible cursor to the nested window and locks it only for relative input, leaving the host free to draw the visible cursor on its own hardware plane. Requires patch [42](#host-xtest-mouse).
+On Wayland, `--force-grab-cursor` confines a visible cursor to the nested window and locks it only for relative input, leaving the host free to draw the visible cursor on its own hardware plane. On this backend there is no switch to restore upstream’s always-relative behavior. Requires patch [42](#host-xtest-mouse).
 
 <a name="host-clipboard-and-automation"></a>
 ### Clipboard sharing
 
 <a name="host-selection-sync"></a>**41.** [**Clipboard and primary selection**](https://github.com/KogasaPls/gamescope/blob/4ffadc0d649fe5cf97eefa68efa2daf0ca033a61/src/Backends/WaylandSelection.cpp) · *Feature*\
-Host applications and nested clients share clipboard and primary-selection text through Wayland data control. The patch raises the `wayland-protocols` build requirement to 1.39; [Build and tests](#build-and-tests) gives the requirement of the full stack. Requires patches [1](#patch-tests) and [39](#content-type).
+On a Wayland host with data control, clipboard and primary-selection text are shared automatically. Gamescope reads each new host text selection into the nested session, even without keyboard focus, up to a limit of 4 MiB per transfer. Sharing has no runtime switch. This patch requires `wayland-protocols` 1.39. See [Build and tests](#build-and-tests) for the full stack’s requirements. Requires patches [1](#patch-tests) and [39](#content-type).
 
 ### XTEST input bridge
 
@@ -271,7 +271,7 @@ The build restricts fast-math compiler flags to the color lookup-table code so t
 | Setting | Effect | Patch |
 | --- | --- | --- |
 | `--adaptive-sync` | Enable adaptive sync where available (upstream). On a Wayland host with toplevel tagging, this option also tags the Gamescope window. | [Per-launch adaptive sync](#adaptive-sync-launch-tag) |
-| `--exit-when-empty[=seconds]` | Set the grace period after the last window closes. The default with the option enabled is 30 seconds. | [Empty-window timeout](#exit-when-empty) |
+| `--exit-when-empty[=seconds]` | Start shutdown after the last displayable window has been gone for this long (default 30 seconds). With the default shutdown grace period, surviving descendants receive SIGKILL 10 seconds later. | [Empty-window timeout](#exit-when-empty) |
 | `--force-grab-cursor` | Upstream keeps the pointer in relative mode. On Wayland this fork confines the visible cursor to the window and locks the pointer during relative input. | [Visible cursor confinement](#confine-forced-grab) |
 | `--pipewire-capture-fps FPS` | Cap capture cadence independently of display refresh. | [Capture size and rate limits](#pipewire-capture-limits) |
 | `--pipewire-capture-size WIDTHxHEIGHT` | Bound the capture size while preserving aspect ratio. Both dimensions must be positive even integers. | [Capture size and rate limits](#pipewire-capture-limits) |
@@ -293,7 +293,7 @@ The build restricts fast-math compiler flags to the color lookup-table code so t
 | `capture_hdr_peak_nits` | Set the source peak for BT.2390 highlight roll-off. Roll-off requires a finite peak above SDR white. | [HDR capture tone mapping](#capture-tonemap) |
 | `capture_sdr_white_nits` | Set the luminance mapped to white. The default is 500 nits. | [HDR capture tone mapping](#capture-tonemap) |
 | `capture_tonemap_operator` | Choose how BT.2390 rolls off highlights. Use 1 for luma, 2 for independent channels, or 3 for the maximum channel (default). Values outside 1–3, including 0, select the maximum channel. | [HDR capture tone mapping](#capture-tonemap) |
-| `shutdown_grace_period_ms <ms>` | Set the shutdown grace period in milliseconds. The default is 10000 and zero exits immediately. | [Ordered shutdown](#ordered-shutdown) |
+| `shutdown_grace_period_ms <ms>` | Set the time before SIGKILL in milliseconds (default 10000). Zero disables the grace period and forced termination. | [Ordered shutdown](#ordered-shutdown) |
 | `track_app_size_debug 1` | Log viewport changes. | [Window size tracking](#track-app-size) |
 | `wayland_explicit_sync` | Use host DRM synchronization objects when available. Enabled by default. | [Explicit host synchronization](#nested-host-syncobj) |
 | `wayland_output_ring_backpressure 0` | Allow reuse when the host holds every output buffer. | [Output buffer backpressure](#output-ring-gate) |
