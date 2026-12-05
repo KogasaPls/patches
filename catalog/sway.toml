@@ -30,6 +30,11 @@ title = "Surface timing"
 description = "Client-specified earliest presentation times for surface updates."
 groups = ["surface-timing"]
 
+[section.build-and-tests]
+title = "Build and tests"
+description = "Running the adaptive-sync and fullscreen-damage tests."
+groups = ["build-and-tests"]
+
 [group.splits-and-tiling]
 title = "Splits and tiling"
 
@@ -51,11 +56,14 @@ title = "Adaptive sync"
 [group.surface-timing]
 title = "Surface timing"
 
+[group.build-and-tests]
+title = "Build and tests"
+
 [patch.long-side-autotiling]
 group = "splits-and-tiling"
 type = "feature"
 title = "Long-side tiling"
-summary = "On every workspace, a new tiled window or a window returning from floating splits the focused container along its longer axis. From the second window onward this takes precedence over `default_orientation`. Tabbed and stacked containers keep their layout. There is no configuration command for long-side tiling."
+summary = "On every workspace, a new tiled window or a window returning from floating splits the focused container along its longer axis. From the second window onward this takes precedence over `default_orientation`. Tabbed and stacked containers keep their layout. An explicit `split h` or `split v` on an empty workspace or its only tiled window sets the axis for the next tiled sibling. The workspace clears that choice when its last tiled window leaves. There is no configuration command for long-side tiling."
 topic = true
 
 [patch.normalize-split-wrappers]
@@ -126,6 +134,13 @@ title = "Pointer-constraint warp suppression"
 summary = "With `mouse_warping none`, Sway ignores a client’s suggested cursor position when releasing a pointer constraint. The default `mouse_warping output` keeps upstream behavior. Constraint hints have no separate setting."
 topic = true
 
+[patch.pointer-warp-v1]
+group = "pointer-constraints"
+type = "feature"
+title = "Client pointer warps"
+summary = "Implements `wp_pointer_warp_v1`. The client holding the active pointer lock can warp the pointer even under `mouse_warping none`. Without that lock, a warp requires `mouse_warping output` or `mouse_warping container`. Every warp needs pointer focus, a valid serial issued to the client, and an uncovered destination on its surface inside any active confinement region. This raises Sway’s `wayland-protocols` build requirement to 1.45."
+topic = true
+
 [patch.adaptive-sync-auto]
 group = "adaptive-sync"
 type = "feature"
@@ -148,14 +163,6 @@ summary = "While adaptive sync is active on an output, Sway can defer a hardware
 requires-project = ["[the wlroots scene-content query](wlroots.md#scene-content-changes)"]
 topic = true
 
-[patch.commit-timing]
-group = "surface-timing"
-type = "feature"
-title = "Surface commit timing"
-summary = "Exposes `commit-timing-v1` so a Wayland client can specify the earliest time a surface update may appear."
-requires-project = ["[timestamped surface commit support in wlroots](wlroots.md#timed-surface-commits)"]
-topic = true
-
 [patch.fullscreen-transaction-damage]
 group = "fullscreen-rendering"
 type = "fix"
@@ -169,3 +176,13 @@ type = "fix"
 title = "Fullscreen output scale"
 summary = "Sends the workspace output’s preferred scale to the fullscreen window even when an opaque child surface covers it, so the client can choose the right buffer scale."
 topic = true
+
+[patch.meson-tests]
+group = "build-and-tests"
+type = "change"
+title = "Headless tests in Meson"
+summary = "Runs the adaptive-sync and fullscreen-damage tests against the configured Sway build with `meson test`. Meson reports a test as skipped when a required tool is missing."
+topic = true
+
+[retired.commit-timing]
+summary = "Advertised `wp_commit_timing_manager_v1` so clients could set the earliest presentation time for a surface update. The stack retired the global because none of its clients set a commit timestamp. The patch is on [`archive/commit-timing-pacing`](https://github.com/KogasaPls/sway/tree/archive/commit-timing-pacing)."
