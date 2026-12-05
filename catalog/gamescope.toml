@@ -3,6 +3,7 @@ title = "Gamescope"
 intro = "Gamescope is Valve's game compositor. In nested Wayland mode, a game presents frames to Gamescope, and Gamescope presents them in a window managed by the host desktop."
 fork = "https://github.com/KogasaPls/gamescope"
 upstream-commit = "https://github.com/ValveSoftware/gamescope/commit/{sha}"
+source-note = "Each “Requires” list names direct patch prerequisites. A patch can depend on another patch’s code or need its edits to apply the diff cleanly. A standalone topic includes those patches and their prerequisites, so it can also change unrelated behavior."
 switch-categories = [
   { title = "Launch options", prefix = "-" },
   { title = "Environment variables", prefix = ["GAMESCOPE_", "gamescope_"] },
