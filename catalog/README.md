@@ -32,8 +32,8 @@ summary = "Keeps the configured scale when an output reconnects."
 | Table | Fields and purpose |
 | --- | --- |
 | `[project]` | `title`, `intro`, fork URL, and `upstream-commit` URL template with a `{sha}` placeholder. Optional `source-note` appears under Source. See [Gamescope](gamescope.toml) for switch categories and legacy anchors. |
-| `[section.<slug>]` | A section’s `title`, `description`, and ordered list of `groups`. Optional `aliases` preserve older section fragments. |
-| `[group.<slug>]` | A group’s `title` and optional `aliases`. Each group belongs to one section. A section and its sole group can share a slug to display one heading. |
+| `[section.<slug>]` | A section’s `title`, `description`, and ordered list of `groups`. The page does not show the `description`. An optional `summary` appears under the section heading. Optional `aliases` preserve older section fragments. |
+| `[group.<slug>]` | A group’s `title` and optional `summary` and `aliases`. The `summary` appears under the group heading, or under the section heading when the group shares the section’s slug. Each group belongs to one section. A section and its sole group can share a slug to display one heading. |
 | `[patch.<name>]` | `title`, `summary`, and a `group` in a grouped catalog. Use `type` for a reviewed classification. Optional `aliases` preserve old fragment links. Set `topic = true` for a published standalone branch. `source` defaults to a commit link or can name a repository-relative path. An optional `symbol` pins a unique line. `switches` maps option names to their effects. `relations` maps a relationship label to a credit with a public link. `requires-project` lists Markdown links to prerequisite patches on other project pages. Write link text that reads naturally after “Requires”. |
 | `[retired.<name>]` | `summary` and optional active `replacement`, preserving the old anchor under Retired patches. |
 
