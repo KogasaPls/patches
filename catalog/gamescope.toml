@@ -557,7 +557,7 @@ topic = true
 title = "Host XTEST input"
 group = "xtest-input-bridge"
 type = "feature"
-summary = "An experimental XTEST bridge forwards relative motion and key events from host XTEST clients while Gamescope is focused. Enable it at startup with `GAMESCOPE_WAYLAND_XTEST_MOUSE=1` (requires XTEST, RECORD, and XI2)."
+summary = "An experimental bridge for hosts whose Xwayland handles XTEST inside the X server, such as Sway. While Gamescope is focused, it takes over the host's XTEST devices: relative motion and key events from every host XTEST client, including automation and auto-type tools, go to the game instead of the desktop, and every other XTEST request, such as clicks, scrolling, and absolute motion, reaches neither. Enable it at startup with `GAMESCOPE_WAYLAND_XTEST_MOUSE=1` (requires XTEST, RECORD, and XI2). Leave it off where Xwayland sends XTEST input to the compositor through libei, because the game then receives emulated motion twice. The bridge also receives the keyboard and pointer input of host X11 applications, and discards it."
 source = "src/Backends/HostXTestInput.hpp"
 switches = { "GAMESCOPE_WAYLAND_XTEST_MOUSE=1" = "Enable the XTEST input bridge at startup." }
 
