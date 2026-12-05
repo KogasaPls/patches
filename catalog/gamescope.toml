@@ -362,7 +362,7 @@ title = "HDR capture tone mapping"
 group = "capture-tone-mapping"
 summary = "Console variables set the SDR white level in PipeWire recordings and screenshots of HDR content. An optional BT.2390 roll-off preserves bright detail that would otherwise clip."
 source = "commit"
-switches = { "capture_sdr_white_nits" = "Set the luminance mapped to white. The default is 500 nits.", "capture_hdr_peak_nits" = "Set the source peak for BT.2390 highlight roll-off. Roll-off requires a finite peak above SDR white.", "capture_tonemap_operator" = "Choose how BT.2390 rolls off highlights. Use 1 for luma, 2 for independent channels, or 3 for the maximum channel (default). Values outside 1–3, including 0, select the maximum channel." }
+switches = { "capture_sdr_white_nits" = "Set the luminance mapped to white. The default is 500 nits.", "capture_hdr_peak_nits" = "Set the source peak for BT.2390 highlight roll-off. Roll-off requires a finite peak above SDR white.", "capture_tonemap_operator" = "Choose how BT.2390 rolls off highlights. Use 1 for luma (BT.2020 channel weights, as in the upstream display path), 2 for independent channels, or 3 for the maximum channel (default). Values outside 1–3, including 0, select the maximum channel." }
 
 [patch.pipewire-device-local]
 topic = true
