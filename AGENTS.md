@@ -1,5 +1,48 @@
 # Agent instructions
 
+This repository is the public documentation for downstream patch stacks on Gamescope, Sway, and wlroots. The patched source lives in separate forks (`KogasaPls/<project>`, branch `patched/full-stack`); this repository holds only Markdown, catalog data, and a link checker. Nothing here is compiled.
+
+## Catalog pipeline
+
+Each project page is rendered from two inputs by `patch-stack catalog`, an external tool installed from the `patch-stack-git` package (it is not in this repository):
+
+| File | Role | How to change it |
+| --- | --- | --- |
+| `catalog/PROJECT.toml` | Editorial catalog: sections, groups, and one `[patch.<name>]` entry per patch with its title, summary, type, and provenance. | Edit by hand. |
+| `catalog/PROJECT-stack.json` | Git snapshot: upstream base, stack tip, patch commits in application order, dependencies, and pinned topic commits. | Written by `patch-stack catalog PROJECT --source REPO --refresh BASE TIP --write`. |
+| `projects/PROJECT.md` | Generated page. Patch numbers, source links, and "Requires patch N" text come from the snapshot. | Regenerate with `--write`; a hand edit is overwritten on the next render and fails `--check`. |
+
+`README.md`, `CONTRIBUTING.md`, `catalog/README.md`, and `features/*.md` are written by hand.
+
+The `[patch.<name>]` key is also the HTML anchor on the generated page, and other pages and external sites link to those anchors. When an entry is renamed, moved, or retired, keep the old fragment resolving with `aliases` or a `[retired.<name>]` table.
+
+## Commands
+
+```sh
+patch-stack catalog PROJECT            # print the rendered page to stdout
+patch-stack catalog PROJECT --write    # write projects/PROJECT.md
+patch-stack catalog PROJECT --check    # fail if the page differs from its inputs
+python3 tools/check-links.py           # verify relative links and #fragments in every Markdown file (needs Pandoc)
+```
+
+`PROJECT` is `gamescope`, `sway`, or `wlroots`. Before committing a catalog change, `--check` passes for each edited project and `check-links.py` passes.
+
+## Where the rules are
+
+- Read `catalog/README.md` before editing a TOML catalog or refreshing a snapshot. It defines every table and field, the Fix / Feature / Change classification, the provenance labels for `relations`, and the full refresh procedure against the published fork.
+- Read `CONTRIBUTING.md` before adding a project, a cross-project dependency (`requires-project`), or a guide in `features/`.
+
+## Public content
+
+The repository is public. Use published repository URLs and generic placeholders in examples, and point `source` at a reviewed file path when a commit message describes private local setup.
+
+## Commits
+
+- **Subject**: one imperative sentence in sentence case, at most 72 characters, with no trailing period and no type or scope prefix. Every commit here is documentation, so a type prefix carries no information, and `git log -- <path>` already filters history by project.
+- **Content of the subject**: name the project or page and the result a reader of the published pages gets, or the stack range a snapshot now pins. Write "Refresh the Gamescope catalog for the 57-patch stack on 3.17.1" or "Explain PipeWire capture pacing and recording limits", in place of the editing activity ("Update gamescope.toml").
+- **Body**: optional. Add one short paragraph when the subject cannot hold the reason for the change or the entries a refresh added and retired.
+- **Scope**: one logical change per commit. A change to `catalog/PROJECT.toml` or `catalog/PROJECT-stack.json` goes in the same commit as the regenerated `projects/PROJECT.md`, so `--check` passes at every commit.
+
 ## Agent skills
 
 ### Issue tracker
