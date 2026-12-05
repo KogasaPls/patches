@@ -4,10 +4,11 @@ intro = "wlroots is the Wayland compositor library [Sway](sway.md) uses to accep
 fork = "https://github.com/KogasaPls/wlroots"
 upstream-commit = "https://gitlab.freedesktop.org/wlroots/wlroots/-/commit/{sha}"
 source-note = "Each “Requires” list names direct patch prerequisites. A patch can depend on another patch’s code or need its edits to apply the diff cleanly. Apply a patch with its listed prerequisites and their prerequisites."
+switch-categories = [{ title = "Environment variables", prefix = "WLR_" }]
 
 [section.frame-scheduling]
 title = "Frame scheduling"
-description = "Deferring surface commits for GPU fences and client-specified earliest presentation times."
+description = "Deferring surface commits for GPU fences."
 groups = ["buffer-synchronization", "commit-timing"]
 
 [section.output-updates]
@@ -36,7 +37,8 @@ title = "Hardware cursors"
 title = "Explicit acquire deferral"
 group = "buffer-synchronization"
 type = "change"
-summary = "wlroots waits for a client’s explicit acquire fence to signal before applying the surface update. Upstream waits only until the fence exists. Deferral keeps synchronized subsurfaces paired with their parent commit. Set `WLR_COMMIT_FENCE_DEFERRAL=0` at compositor startup to restore upstream fence scheduling. A surface may hold eight deferred buffers. The limits per client are 256 MiB and 64 fence descriptors, with 512 MiB and 512 descriptors across all clients. Over budget, wlroots can discard a buffer, mark the update with `WLR_SURFACE_STATE_BUFFER_DISCARDED`, and leave the previous frame on screen. If a synchronized transaction fits neither the budget nor the rules for discarding a whole transaction, wlroots disconnects the client with an implementation error."
+summary = "By default, wlroots waits for a client’s explicit acquire fence to signal before applying the surface update. Upstream waits only until the fence exists. Deferral keeps synchronized subsurfaces paired with their parent commit. Set `WLR_COMMIT_FENCE_DEFERRAL=0` at compositor startup to restore upstream fence scheduling. A surface may hold eight deferred buffers. The limits per client are 256 MiB and 64 fence descriptors, with 512 MiB and 512 descriptors across all clients. Over budget, wlroots can discard a buffer, mark the update with `WLR_SURFACE_STATE_BUFFER_DISCARDED`, and leave the previous frame on screen. If a synchronized transaction fits neither the budget nor the rules for discarding a whole transaction, wlroots disconnects the client with an implementation error."
+switches = { "WLR_COMMIT_FENCE_DEFERRAL=0" = "Restore upstream fence scheduling. wlroots reads this setting once per process." }
 
 [patch.committed-sync-points]
 title = "Committed sync-point retention"
@@ -62,27 +64,6 @@ group = "buffer-synchronization"
 type = "change"
 summary = "Allows internal boolean environment helpers to specify a caller-chosen default when a variable is unset or unrecognized, which fence deferral uses to default on."
 
-[patch.timed-surface-commits]
-title = "Timestamped surface commits"
-group = "commit-timing"
-type = "feature"
-summary = "Implements `commit-timing-v1`. wlroots keeps the current surface contents while waiting for the earliest permitted presentation time and any pending acquire fences. Commits stay in queue order even if a later one specifies an earlier time. With fence deferral disabled, a timed parent commit can pick up a later synchronized child state."
-relations = { "Adapted from" = "[Sergio Gómez’s wlroots merge request !4617](https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4617) (the fork holds commits until their exact target and keeps them queued if the timer object is destroyed)" }
-
-[patch.monotonic-nanoseconds]
-title = "Monotonic nanosecond clock"
-group = "commit-timing"
-type = "change"
-summary = "Provides the nanosecond monotonic clock helper used to compare `commit-timing-v1` targets against the current time."
-relations = { "Imported from" = "[Sergio Gómez’s wlroots merge request !4617](https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4617) (the clock helper is unchanged)" }
-
-[patch.timer-primary-output]
-title = "Timer output tracking"
-group = "commit-timing"
-type = "change"
-summary = "Associates each scene commit timer with the surface's primary output for diagnostics. The earliest permitted commit time still applies before an output is assigned."
-relations = { "Adapted from" = "[Sergio Gómez’s wlroots merge request !4617](https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4617) (the fork gives each scene timer its own destroy listener)" }
-
 [patch.scene-content-changes]
 title = "Scene-content query"
 group = "scene-damage"
@@ -93,7 +74,7 @@ summary = "Adds `wlr_scene_output_content_changed()` so Sway can distinguish a c
 title = "Fractional-scale damage clipping"
 group = "scene-damage"
 type = "fix"
-summary = "Clips damage to the affected output or drawn buffer when applying fractional-scale rounding and filter padding, so redraws near a display edge do not wake an adjacent monitor."
+summary = "Clips filter padding to the drawn buffer. When an output’s physical size does not divide evenly by its scale, a change wholly on its neighbor no longer schedules a repaint just because rounding reaches its last pixel. Edge pixels still repaint when content spanning the boundary changes or is uncovered."
 
 [patch.output-image-description]
 title = "Output color-change notifications"
@@ -112,3 +93,12 @@ title = "Disabled cursor-plane omission"
 group = "hardware-cursors"
 type = "fix"
 summary = "Leaves an already-disabled DRM cursor plane out of non-modeset atomic commits while the cursor stays hidden, avoiding `-EBUSY` flip failures under adaptive sync on `amdgpu`."
+
+[retired.monotonic-nanoseconds]
+summary = "Read the monotonic clock in nanoseconds for `commit-timing-v1`. Imported from [Sergio Gómez’s wlroots merge request !4617](https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4617) without changes. The helper retired with the timer because no client in the stack set a commit timestamp. The series is on [`archive/commit-timing-pacing`](https://github.com/KogasaPls/wlroots/tree/archive/commit-timing-pacing)."
+
+[retired.timed-surface-commits]
+summary = "Held timestamped surface commits until their exact targets and kept them queued if the client destroyed the timer object. Adapted from [Sergio Gómez’s wlroots merge request !4617](https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4617). Retired because no client in the stack set a commit timestamp. The series is on [`archive/commit-timing-pacing`](https://github.com/KogasaPls/wlroots/tree/archive/commit-timing-pacing)."
+
+[retired.timer-primary-output]
+summary = "Associated each scene timer with the surface’s primary output for diagnostics. Adapted from [Sergio Gómez’s wlroots merge request !4617](https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4617) with a separate destroy listener for each timer. Retired with the timer because no client in the stack set a commit timestamp. The series is on [`archive/commit-timing-pacing`](https://github.com/KogasaPls/wlroots/tree/archive/commit-timing-pacing)."

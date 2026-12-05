@@ -1,6 +1,6 @@
 {
   "base": "e80d121ff070bd7337efc02ddbd138a989b71ab8",
-  "tip": "e23f666fe79116dcb13144e0638bcc239936dd58",
+  "tip": "79527358810b388e81f4ff42d7259dac60c1c78d",
   "patches": [
     {
       "name": "environment-flag-defaults",
@@ -12,65 +12,48 @@
     },
     {
       "name": "explicit-buffer-acquires",
-      "commit": "4eb259ed613c3c977b1b4e83ef9212bb972ac202",
+      "commit": "ad374845b4b256188bcff07a3b502d5ca2232464",
       "depends": [
         "environment-flag-defaults",
         "committed-sync-points"
+      ],
+      "switches": [
+        "WLR_COMMIT_FENCE_DEFERRAL=0"
       ]
     },
     {
       "name": "implicit-buffer-acquires",
-      "commit": "a533d84cd74c63ee879135eb518429b55695ea49",
+      "commit": "a5a647f294c9a2e99af012098aee5f9720c24e73",
       "depends": [
         "explicit-buffer-acquires"
       ]
     },
     {
       "name": "renderer-owned-fences",
-      "commit": "a7c919c6ac33d6f9c6c5f372af62d1f214abbf38",
+      "commit": "9984fe5181ebd20168f61c3845903c021c17f14d",
       "depends": [
         "implicit-buffer-acquires"
       ]
     },
     {
       "name": "scene-content-changes",
-      "commit": "d788abf1c57ca49330c62ad31068a1c9b0e535fe"
+      "commit": "a71ca0dbfa0bd434c9c23e3a418ffea5d1133fd0"
     },
     {
       "name": "disabled-cursor-plane",
-      "commit": "e306f108f3f96eb18a7e5fc5eda497a846c031ed"
+      "commit": "8b836d15dc9be31f621d70a2a553d31a868c0a79"
     },
     {
       "name": "output-image-description",
-      "commit": "b1ff72165a03ed8d4703f118c446de3f59f3baeb"
-    },
-    {
-      "name": "monotonic-nanoseconds",
-      "commit": "70135457f8a1e876c3712e89988a210b627b5f0c"
-    },
-    {
-      "name": "timed-surface-commits",
-      "commit": "c48017f6176370c33fe97362c5464b8b70433434",
-      "depends": [
-        "implicit-buffer-acquires",
-        "scene-content-changes",
-        "monotonic-nanoseconds"
-      ]
-    },
-    {
-      "name": "timer-primary-output",
-      "commit": "f9ac624a94a30220f232e4bb7a2a1f5af51c2f4b",
-      "depends": [
-        "timed-surface-commits"
-      ]
+      "commit": "394ef3c7602e0308a0a6dc67ae910acab74dc494"
     },
     {
       "name": "prescaled-cursor-buffer",
-      "commit": "527a9c95452f56ad11466dd2273a4e20b44e05cb"
+      "commit": "e26acbfec6fde7a4d7db7049a1a97c7f37ff40ce"
     },
     {
       "name": "fractional-damage-bounds",
-      "commit": "e23f666fe79116dcb13144e0638bcc239936dd58",
+      "commit": "79527358810b388e81f4ff42d7259dac60c1c78d",
       "depends": [
         "output-image-description"
       ]
