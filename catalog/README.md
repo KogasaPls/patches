@@ -2,7 +2,7 @@
 
 Run the `just` recipes, which wrap `patch-stack catalog`, from the collection root. Each project has an editorial catalog in `catalog/PROJECT.toml`, a Git snapshot in `catalog/PROJECT-stack.json`, and a generated page in `projects/PROJECT.md`. The snapshot pins the upstream base, stack tip, patch commits, dependencies, and any selected topic commits or source lines.
 
-Related patches appear together, each with its position in the snapshot’s application order. Each title links to its pinned source, and local prerequisites link to their entries by stack number. Runtime switches have their own reference when a project defines them. The Source section points to the fork’s branch list when standalone topic branches are available.
+Related patches appear together, each with its position in the snapshot’s application order. Each title links to its pinned source. “Requires” links to the direct prerequisites recorded by the fork’s `Patch-Depends` trailers in the snapshot. These include both code dependencies and earlier edits needed for the diff to apply cleanly. A standalone topic also carries its prerequisites’ dependencies, which can introduce unrelated behavior. Runtime switches have their own reference when a project defines them. The Source section points to the fork’s branch list when standalone topic branches are available.
 
 For an editorial change, edit the TOML, preview the page, then write and check it locally.
 
