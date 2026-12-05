@@ -26,7 +26,7 @@ Each entry links to a pinned revision. Refresh catalog text and source ranges wi
 
 ## Checks
 
-Run `just setup` once in a new clone to install the Git hooks, which run the checks on every commit. Run `just check` to run them on demand. The checks need `patch-stack`, `just`, `pre-commit`, Pandoc, and `typos`.
+Run `just setup` once in a new clone to install the Git hooks, which run the checks on every commit. Run `just check` to run them on demand. The checks need `patch-stack`, `just`, `pre-commit`, Pandoc, `typos`, and Node.js.
 
 | Check | What it verifies |
 | --- | --- |
@@ -34,3 +34,4 @@ Run `just setup` once in a new clone to install the Git hooks, which run the che
 | Links | Every local Markdown link and fragment anchor resolves (`tools/check-links.py`). |
 | Spelling | `typos` finds no misspelling in any text file. |
 | Markdown style | `markdownlint-cli2` passes on the hand-written Markdown. It skips the generated pages in `projects/`. |
+| Commit message | `commitlint` accepts the message as a [Conventional Commit](https://www.conventionalcommits.org/), for example `docs(sway): explain cursor pacing under VRR`. |

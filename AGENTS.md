@@ -40,10 +40,13 @@ The repository is public. Use published repository URLs and generic placeholders
 
 ## Commits
 
-- **Subject**: one imperative sentence in sentence case, at most 72 characters, with no trailing period and no type or scope prefix. Every commit here is documentation, so a type prefix carries no information, and `git log -- <path>` already filters history by project.
-- **Content of the subject**: name the project or page and the result a reader of the published pages gets, or the stack range a snapshot now pins. Write "Refresh the Gamescope catalog for the 57-patch stack on 3.17.1" or "Explain PipeWire capture pacing and recording limits", in place of the editing activity ("Update gamescope.toml").
-- **Body**: optional. Add one short paragraph when the subject cannot hold the reason for the change or the entries a refresh added and retired.
-- **Scope**: one logical change per commit. A change to `catalog/PROJECT.toml` or `catalog/PROJECT-stack.json` goes in the same commit as the regenerated `projects/PROJECT.md`, so `--check` passes at every commit.
+Messages follow [Conventional Commits](https://www.conventionalcommits.org/). The `commit-msg` hook runs commitlint with the unmodified `@commitlint/config-conventional` rules (`.commitlintrc.yaml`), and those rules decide the form: `type(scope): subject`, a header of at most 100 characters, a subject with no trailing period, and body lines of at most 100 characters. This section covers the choices commitlint cannot check.
+
+- **Type**: choose by the commit's primary purpose. Use `docs` for catalog data and any Markdown, `feat` or `fix` for the behaviour of `tools/` scripts and `justfile` recipes, `build` for hook and linter configuration, and `chore` for other repository settings.
+- **Scope**: the lower-case project name (`gamescope`, `sway`, `wlroots`) when the commit changes one project's catalog or page. Omit the scope otherwise.
+- **Subject**: start with a lower-case imperative verb; commitlint rejects a subject that starts with a capital, including a name such as "PipeWire" or "HDR". State the result a reader of the published pages gets, or the stack range a snapshot now pins. Write `docs(gamescope): refresh the catalog for the 57-patch stack on 3.17.1` or `docs(gamescope): explain PipeWire capture pacing and recording limits`, in place of the editing activity (`docs: update gamescope.toml`).
+- **Body**: optional. Add one short paragraph, after a blank line, when the subject cannot hold the reason for the change or the entries a refresh added and retired.
+- **Contents**: one logical change per commit. A change to `catalog/PROJECT.toml` or `catalog/PROJECT-stack.json` goes in the same commit as the regenerated `projects/PROJECT.md`; the `pre-commit` hook rejects a commit where they differ.
 
 ## Agent skills
 
