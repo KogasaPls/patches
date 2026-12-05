@@ -132,10 +132,10 @@ When HDR is enabled and the host accepts HDR10, Gamescope offers HDR10 to Vulkan
 <a name="pipewire-buffers-and-streams"></a>
 ### PipeWire capture
 
-When a recording application requests a frame rate over PipeWire, use that rate to schedule captures. You can cap the recording’s resolution and frame rate independently of the game’s display settings. Gamescope can keep presenting while the GPU copies a frame or the PipeWire worker tries to reconnect a lost stream.
+The maximum frame rate that a recording application negotiates over PipeWire limits how often Gamescope captures frames. You can cap the recording’s resolution and frame rate independently of the game’s display settings. Gamescope can keep presenting while the GPU copies a frame or the PipeWire worker tries to reconnect a lost stream.
 
 <a name="pipewire-capture-pacing"></a>**16.** [**PipeWire capture pacing**](https://github.com/KogasaPls/gamescope/blob/e5d32bad00ed040bf5adc8a3292895b6f46592d8/src/pipewire_capture_pacing.hpp) · *Fix*\
-PipeWire capture follows the recording client's negotiated frame rate independently of the display refresh rate. Requires patch [1](#patch-tests).
+PipeWire capture runs no faster than the maximum frame rate that the recording client negotiates, independently of the display refresh rate. A client that negotiates no maximum is captured at up to the display refresh rate. Requires patch [1](#patch-tests).
 
 <a name="pipewire-reconnect"></a>**21.** [**Stream reconnection**](https://github.com/KogasaPls/gamescope/commit/cd0b66a2a544a50eae780f13ebd51bd6ae12fabb) · *Fix*\
 When a PipeWire stream fails or is removed, Gamescope recreates it under the original node name so consumers looking it up by name can reconnect. Adapted from [unsound-mint's PR #2522](https://github.com/ValveSoftware/gamescope/pull/2522). Requires patch [16](#pipewire-capture-pacing).

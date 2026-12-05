@@ -82,7 +82,7 @@ summary = "Enabling HDR in this fork adds HDR10 support for games even if an HDR
 
 [group.pipewire-capture]
 title = "PipeWire capture"
-summary = "When a recording application requests a frame rate over PipeWire, use that rate to schedule captures. You can cap the recording’s resolution and frame rate independently of the game’s display settings. Gamescope can keep presenting while the GPU copies a frame or the PipeWire worker tries to reconnect a lost stream."
+summary = "The maximum frame rate that a recording application negotiates over PipeWire limits how often Gamescope captures frames. You can cap the recording’s resolution and frame rate independently of the game’s display settings. Gamescope can keep presenting while the GPU copies a frame or the PipeWire worker tries to reconnect a lost stream."
 aliases = ["pipewire-buffers-and-streams"]
 
 [group.capture-tone-mapping]
@@ -343,7 +343,7 @@ source = "commit"
 topic = true
 title = "PipeWire capture pacing"
 group = "pipewire-capture"
-summary = "PipeWire capture follows the recording client's negotiated frame rate independently of the display refresh rate."
+summary = "PipeWire capture runs no faster than the maximum frame rate that the recording client negotiates, independently of the display refresh rate. A client that negotiates no maximum is captured at up to the display refresh rate."
 source = "src/pipewire_capture_pacing.hpp"
 
 [patch.pipewire-capture-limits]
