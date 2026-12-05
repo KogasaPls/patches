@@ -2,6 +2,22 @@
 default:
     @just --list
 
+# Run every check on all tracked files.
+check:
+    pre-commit run --all-files
+
+# Fail if a project page differs from its catalog and snapshot.
+check-catalog:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for catalog in catalog/*.toml; do
+        patch-stack catalog "$(basename "$catalog" .toml)" --check
+    done
+
+# Install the Git hooks in this clone.
+setup:
+    pre-commit install
+
 # Print the rendered page for PROJECT.
 render project:
     patch-stack catalog {{ project }}

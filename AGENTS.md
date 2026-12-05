@@ -19,13 +19,15 @@ The `[patch.<name>]` key is also the HTML anchor on the generated page, and othe
 ## Commands
 
 ```sh
-patch-stack catalog PROJECT            # print the rendered page to stdout
-patch-stack catalog PROJECT --write    # write projects/PROJECT.md
-patch-stack catalog PROJECT --check    # fail if the page differs from its inputs
-python3 tools/check-links.py           # verify relative links and #fragments in every Markdown file (needs Pandoc)
+just check                    # run every check on all tracked files
+just render PROJECT           # print the rendered page to stdout
+just write PROJECT            # write projects/PROJECT.md
+just refresh PROJECT          # diff the page against the fork's published stack
+just refresh-write PROJECT    # rewrite the snapshot and page from the published stack
+just setup                    # install the Git hooks in a new clone
 ```
 
-`PROJECT` is `gamescope`, `sway`, or `wlroots`. Before committing a catalog change, `--check` passes for each edited project and `check-links.py` passes.
+`PROJECT` is `gamescope`, `sway`, or `wlroots`. The checks are listed in `.pre-commit-config.yaml` and run as Git hooks on every commit: each page matches its inputs, local links and anchors resolve, and `typos` passes. Before committing, `just check` passes.
 
 ## Where the rules are
 

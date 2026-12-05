@@ -23,4 +23,12 @@ Use published repository URLs and generic placeholders in configuration examples
 
 Each entry links to a pinned revision. Refresh catalog text and source ranges with `patch-stack catalog`. See [Refreshing a project catalog](catalog/README.md).
 
-Run `python3 tools/check-links.py` (requires Git and Pandoc) to verify all local Markdown links and fragment anchors.
+## Checks
+
+Run `just setup` once in a new clone to install the Git hooks, which run the checks on every commit. Run `just check` to run them on demand. The checks need `patch-stack`, `just`, `pre-commit`, Pandoc, and `typos`.
+
+| Check | What it verifies |
+| --- | --- |
+| Catalog | Each page in `projects/` matches its catalog and snapshot. |
+| Links | Every local Markdown link and fragment anchor resolves (`tools/check-links.py`). |
+| Spelling | `typos` finds no misspelling in any text file. |

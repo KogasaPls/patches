@@ -10,8 +10,7 @@ For an editorial change, edit the TOML, preview the page, then write and check i
 PROJECT=gamescope
 just render "$PROJECT"
 just write "$PROJECT"
-patch-stack catalog "$PROJECT" --check
-python3 tools/check-links.py
+just check
 ```
 
 ## Adding a project
@@ -70,7 +69,7 @@ The preview checks the public stack tip, verifies each selected topic against th
 
 ```sh
 just refresh-write "$PROJECT"
-python3 tools/check-links.py
+just check
 git diff -- catalog/ "projects/$PROJECT.md"
 ```
 
