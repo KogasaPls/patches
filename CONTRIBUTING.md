@@ -17,6 +17,7 @@ Give each patch one entry in the editorial catalog. Group it with related work a
 When a patch depends on a change in another project, put a direct link to its patch anchor in `requires-project`. Record upstream PRs in `relations`, crediting the author and describing how the work was used. Add a guide in `features/` when configuring a feature spans more than one project, and link to it from the participating entries.
 
 <a name="updating-links"></a>
+
 ## Updating links and anchors
 
 Use published repository URLs and generic placeholders in configuration examples. Keep existing patch and heading anchors (`<a name="..."></a>`) when an entry moves or a patch lands upstream so incoming `#fragment` links continue to resolve.
@@ -32,3 +33,4 @@ Run `just setup` once in a new clone to install the Git hooks, which run the che
 | Catalog | Each page in `projects/` matches its catalog and snapshot. |
 | Links | Every local Markdown link and fragment anchor resolves (`tools/check-links.py`). |
 | Spelling | `typos` finds no misspelling in any text file. |
+| Markdown style | `markdownlint-cli2` passes on the hand-written Markdown. It skips the generated pages in `projects/`. |

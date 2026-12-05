@@ -54,6 +54,7 @@ In `relations`, credit the author in the linked text and include details such as
 Use a reviewed file path for the source link when a commit message or test fixture describes private local setup.
 
 <a name="refresh-the-public-source-range"></a>
+
 ## Refreshing the public source range
 
 After publishing the stack and its standalone topics, preview the refresh.

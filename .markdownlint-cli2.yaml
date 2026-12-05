@@ -1,0 +1,10 @@
+# patch-stack generates projects/*.md, so a finding there cannot be fixed in this repository.
+ignores:
+  - projects/**
+
+config:
+  # Paragraphs and table rows are single lines.
+  MD013: false
+  # <a name="..."></a> anchors keep incoming #fragment links resolving.
+  MD033:
+    allowed_elements: [a]

@@ -27,7 +27,7 @@ just refresh-write PROJECT    # rewrite the snapshot and page from the published
 just setup                    # install the Git hooks in a new clone
 ```
 
-`PROJECT` is `gamescope`, `sway`, or `wlroots`. The checks are listed in `.pre-commit-config.yaml` and run as Git hooks on every commit: each page matches its inputs, local links and anchors resolve, and `typos` passes. Before committing, `just check` passes.
+`PROJECT` is `gamescope`, `sway`, or `wlroots`. The checks are listed in `.pre-commit-config.yaml` and run as Git hooks on every commit: each page matches its inputs, local links and anchors resolve, `typos` passes, and `markdownlint-cli2` passes on the hand-written Markdown (it skips the generated `projects/*.md`). Before committing, `just check` passes.
 
 ## Where the rules are
 

@@ -21,3 +21,8 @@ repos:
         entry: typos --force-exclude
         language: system
         types: [text]
+
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.24.2
+    hooks:
+      - id: markdownlint-cli2
