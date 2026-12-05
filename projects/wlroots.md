@@ -22,13 +22,13 @@ Allows internal boolean environment helpers to specify a caller-chosen default w
 Keeps committed acquire and release points attached to queued buffers even if the client destroys or recreates its per-surface `linux-drm-syncobj-v1` object.
 
 <a name="explicit-buffer-acquires"></a>**3.** [**Explicit acquire deferral**](https://github.com/KogasaPls/wlroots/commit/4eb259ed613c3c977b1b4e83ef9212bb972ac202) · *Change*\
-When a client submits a buffer the GPU is still writing, wlroots holds the surface update until the client's explicit acquire fence signals. Synchronized child subsurfaces stay paired with their parent commit. Requires patches [1](#environment-flag-defaults) and [2](#committed-sync-points).
+wlroots waits for a client’s explicit acquire fence to signal before applying the surface update. Upstream waits only until the fence exists. Deferral keeps synchronized subsurfaces paired with their parent commit. Set `WLR_COMMIT_FENCE_DEFERRAL=0` at compositor startup to restore upstream fence scheduling. A surface may hold eight deferred buffers. The limits per client are 256 MiB and 64 fence descriptors, with 512 MiB and 512 descriptors across all clients. Over budget, wlroots can discard a buffer, mark the update with `WLR_SURFACE_STATE_BUFFER_DISCARDED`, and leave the previous frame on screen. If a synchronized transaction fits neither the budget nor the rules for discarding a whole transaction, wlroots disconnects the client with an implementation error. Requires patches [1](#environment-flag-defaults) and [2](#committed-sync-points).
 
 <a name="implicit-buffer-acquires"></a>**4.** [**Implicit DMA-BUF fence deferral**](https://github.com/KogasaPls/wlroots/commit/a533d84cd74c63ee879135eb518429b55695ea49) · *Change*\
-Defers applying an attached DMA-BUF with an unsignaled implicit fence when no explicit acquire point is supplied, keeping the previous buffer on screen while waiting. Requires patch [3](#explicit-buffer-acquires).
+When a DMA-BUF has no explicit acquire point, wlroots keeps the previous buffer on screen until its implicit fences signal. If the fences cannot be read or the wait fails, wlroots drops the new buffer. Kernels without sync-file export skip implicit deferral. Requires patch [3](#explicit-buffer-acquires).
 
 <a name="renderer-owned-fences"></a>**5.** [**Renderer fence exclusion**](https://github.com/KogasaPls/wlroots/commit/a7c919c6ac33d6f9c6c5f372af62d1f214abbf38) · *Fix*\
-Skips that implicit wait when the only pending fence on a client DMA-BUF came from the compositor's own previous render pass. Requires patch [4](#implicit-buffer-acquires).
+Skips the implicit wait when the only pending fence on a client DMA-BUF came from the compositor’s previous render pass. Only the Vulkan renderer supplies its fence through the new `wlr_renderer_impl.get_submit_sync_file` hook. Requires patch [4](#implicit-buffer-acquires).
 
 ### Commit timing
 
@@ -36,7 +36,7 @@ Skips that implicit wait when the only pending fence on a client DMA-BUF came fr
 Provides the nanosecond monotonic clock helper used to compare `commit-timing-v1` targets against the current time.
 
 <a name="timed-surface-commits"></a>**10.** [**Timestamped surface commits**](https://github.com/KogasaPls/wlroots/commit/c48017f6176370c33fe97362c5464b8b70433434) · *Feature*\
-Implements `commit-timing-v1`. wlroots keeps the current surface contents while waiting for the earliest permitted presentation time and any pending acquire fences. Commits stay in queue order even if a later one specifies an earlier time. Requires patches [4](#implicit-buffer-acquires), [6](#scene-content-changes) and [9](#monotonic-nanoseconds).
+Implements `commit-timing-v1`. wlroots keeps the current surface contents while waiting for the earliest permitted presentation time and any pending acquire fences. Commits stay in queue order even if a later one specifies an earlier time. With fence deferral disabled, a timed parent commit can pick up a later synchronized child state. Requires patches [4](#implicit-buffer-acquires), [6](#scene-content-changes) and [9](#monotonic-nanoseconds).
 
 <a name="timer-primary-output"></a>**11.** [**Timer output tracking**](https://github.com/KogasaPls/wlroots/commit/f9ac624a94a30220f232e4bb7a2a1f5af51c2f4b) · *Change*\
 Associates each scene commit timer with the surface's primary output for diagnostics. The earliest permitted commit time still applies before an output is assigned. Requires patch [10](#timed-surface-commits).
