@@ -67,6 +67,8 @@ Keeps a pre-scaled cursor buffer at its exact pixel size. At 1.5× scale, expres
 
 ## Source
 
+Each “Requires” list names direct patch prerequisites. A patch can depend on another patch’s code or need its edits to apply the diff cleanly. Apply a patch with its listed prerequisites and their prerequisites.
+
 - [Full patch series](https://github.com/KogasaPls/wlroots/tree/patched/full-stack)
 - [Cataloged revision](https://github.com/KogasaPls/wlroots/tree/e23f666fe79116dcb13144e0638bcc239936dd58)
 - [Upstream base](https://gitlab.freedesktop.org/wlroots/wlroots/-/commit/e80d121ff070bd7337efc02ddbd138a989b71ab8)

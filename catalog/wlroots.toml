@@ -3,6 +3,7 @@ title = "wlroots"
 intro = "wlroots is the Wayland compositor library [Sway](sway.md) uses to accept client buffers, compose a scene, and drive displays."
 fork = "https://github.com/KogasaPls/wlroots"
 upstream-commit = "https://gitlab.freedesktop.org/wlroots/wlroots/-/commit/{sha}"
+source-note = "Each “Requires” list names direct patch prerequisites. A patch can depend on another patch’s code or need its edits to apply the diff cleanly. Apply a patch with its listed prerequisites and their prerequisites."
 
 [section.frame-scheduling]
 title = "Frame scheduling"
