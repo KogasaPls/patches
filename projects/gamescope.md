@@ -16,7 +16,7 @@ To apply the full stack, follow the patch numbers across sections.
 <a name="nested-wayland-backend"></a>
 ## Frame timing
 
-These patches help Gamescope pace queued frames against the display’s refresh using feedback from the host compositor. When a game or frame generator requests a presentation time, the fork uses that target to schedule delivery to the Wayland desktop. Gamescope sends presentation estimates to the game and hints about tearing and refresh policy to the host.
+Gamescope paces queued frames against each output’s refresh. On a nested Wayland output it uses timing feedback from the host compositor and schedules frames for presentation times requested by a game or frame generator. Gamescope sends presentation estimates to the game and hints about tearing and refresh policy to the host.
 
 <a name="variable-refresh"></a>
 ### Frame pacing and scheduling
@@ -34,7 +34,7 @@ Gamescope holds an image until the producer's presentation target even when the 
 With adaptive sync, Gamescope holds a visible output while the host has not yet presented its latest frame, so a FIFO game image is not replaced during a short host stall. Mailbox games can still replace a ready image. An output the host is not showing, or one the host stops sampling for 100 ms, continues to submit so hidden windows keep making progress. Requires patch [54](#nested-host-frame-log).
 
 <a name="nested-connector-timing"></a>**56.** [**Per-output pacing**](https://github.com/KogasaPls/gamescope/commit/0a14038065788ae37c0880cf3527457a0bb092a5) · *Fix*\
-Each virtual output keeps its own refresh phase, repaint deadline, and presentation feedback, so fixed-refresh and adaptive-sync outputs can run at different rates in one session. Windows, menus, and child surfaces are paced by the output that paints them, and PipeWire capture follows the cadence of the output that owns the captured content. Requires patches [46](#pipewire-async-capture), [48](#capture-tonemap) and [55](#nested-vrr-backpressure).
+The compositor loop uses the new timing code on every backend, including DRM. Each nested Wayland output tracks its own refresh phase, repaint deadline, and presentation feedback, so fixed-refresh and adaptive-sync outputs can run at different rates. Windows, menus, and child surfaces follow the output that paints them. PipeWire capture follows the output that owns the captured content. Requires patches [46](#pipewire-async-capture), [48](#capture-tonemap) and [55](#nested-vrr-backpressure).
 
 ### Presentation feedback
 
@@ -51,7 +51,7 @@ Wayland presentation feedback tells Gamescope when the host displayed a frame or
 Gamescope records host submissions and presentation results in one CSV file and can record incoming guest frames in another. Matching frame IDs connect a guest buffer commit to the host presentation for timing analysis. Requires patches [52](#nested-producer-targets) and [53](#nested-host-syncobj).
 
 <a name="nested-child-presentation"></a>**57.** [**Child surface presentation feedback**](https://github.com/KogasaPls/gamescope/commit/63a2f8408f09225b263fe628441f82d2d63ffc82) · *Fix*\
-Gamescope repaints the game's root window when a child surface maps or unmaps, and reports a presentation to a child surface only when an output actually showed its pixels. Feedback stays tied to the surface commit that supplied the frame, including synchronized commits that reuse one buffer. Requires patch [56](#nested-connector-timing).
+Gamescope repaints the root window when a child surface maps or unmaps. On every backend it reports a presentation after a Gamescope output submits a frame containing visible pixels from the child’s commit. As upstream does for guest surfaces, Gamescope supplies its predicted presentation time. The host does not confirm each child frame. DRM submits a fresh frame when child feedback is pending. Feedback stays tied to the supplying commit even when synchronized commits reuse a buffer. Requires patch [56](#nested-connector-timing).
 
 <a name="host-presentation-hints"></a>
 ### Hints for the host compositor
@@ -120,7 +120,7 @@ Gamescope waits for the host to accept a Wayland color description before using 
 Gamescope checks the host's advertised color-management features individually so nested HDR works on desktops implementing only the subset Gamescope needs. Requires patches [1](#patch-tests), [10](#icon-validation), [15](#image-description-ready) and [20](#cursor-surface-scale).
 
 <a name="content-driven-hdr"></a>**33.** [**Content-driven HDR**](https://github.com/KogasaPls/gamescope/commit/536391cc193743ecfa64609f750437a12c97a8dc) · *Feature*\
-Nested Wayland output follows the content's HDR state and requests a fresh frame when the transfer function changes.
+The nested Wayland output follows the content’s HDR state. An HDR flag change requests a fresh frame on every backend. SDL recreates its Vulkan swapchain. Wayland, DRM, headless, and OpenVR reuse their output images.
 
 <a name="hdr-offer-from-host"></a>**47.** [**HDR10 for Vulkan and DXVK**](https://github.com/KogasaPls/gamescope/blob/527da56e5f785facd658167c8f8a4f016da75be6/src/hdr_client_offer.hpp) · *Fix*\
 With `--hdr-enabled`, Gamescope offers HDR10 to Vulkan and DXVK clients when the Wayland host’s color-management protocol accepts HDR10, even if the physical output stays SDR. Requires patches [1](#patch-tests), [7](#format32-long), [32](#color-manager-gate) and [42](#host-xtest-mouse).

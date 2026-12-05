@@ -14,7 +14,7 @@ anchors = { title = ["patches-in-this-fork"], topics = ["index", "bug-fixes"], s
 
 [section.frame-timing]
 title = "Frame timing"
-summary = "These patches help Gamescope pace queued frames against the display’s refresh using feedback from the host compositor. When a game or frame generator requests a presentation time, the fork uses that target to schedule delivery to the Wayland desktop. Gamescope sends presentation estimates to the game and hints about tearing and refresh policy to the host."
+summary = "Gamescope paces queued frames against each output’s refresh. On a nested Wayland output it uses timing feedback from the host compositor and schedules frames for presentation times requested by a game or frame generator. Gamescope sends presentation estimates to the game and hints about tearing and refresh policy to the host."
 description = "FIFO pacing, scheduled presentation, and guest and host feedback."
 groups = ["frame-pacing-and-scheduling", "presentation-feedback", "host-presentation-hints"]
 aliases = ["frame-presentation", "frame-delivery-and-adaptive-sync", "nested-wayland-backend"]
@@ -178,7 +178,7 @@ topic = true
 title = "Per-output pacing"
 group = "frame-pacing-and-scheduling"
 type = "fix"
-summary = "Each virtual output keeps its own refresh phase, repaint deadline, and presentation feedback, so fixed-refresh and adaptive-sync outputs can run at different rates in one session. Windows, menus, and child surfaces are paced by the output that paints them, and PipeWire capture follows the cadence of the output that owns the captured content."
+summary = "The compositor loop uses the new timing code on every backend, including DRM. Each nested Wayland output tracks its own refresh phase, repaint deadline, and presentation feedback, so fixed-refresh and adaptive-sync outputs can run at different rates. Windows, menus, and child surfaces follow the output that paints them. PipeWire capture follows the output that owns the captured content."
 source = "commit"
 
 [patch.nested-feedback-content-plane]
@@ -203,7 +203,7 @@ topic = true
 title = "Child surface presentation feedback"
 group = "presentation-feedback"
 type = "fix"
-summary = "Gamescope repaints the game's root window when a child surface maps or unmaps, and reports a presentation to a child surface only when an output actually showed its pixels. Feedback stays tied to the surface commit that supplied the frame, including synchronized commits that reuse one buffer."
+summary = "Gamescope repaints the root window when a child surface maps or unmaps. On every backend it reports a presentation after a Gamescope output submits a frame containing visible pixels from the child’s commit. As upstream does for guest surfaces, Gamescope supplies its predicted presentation time. The host does not confirm each child frame. DRM submits a fresh frame when child feedback is pending. Feedback stays tied to the supplying commit even when synchronized commits reuse a buffer."
 source = "commit"
 
 [patch.presentation-feedback-cancel]
@@ -316,7 +316,7 @@ topic = true
 title = "Content-driven HDR"
 group = "display-color-and-hdr"
 type = "feature"
-summary = "Nested Wayland output follows the content's HDR state and requests a fresh frame when the transfer function changes."
+summary = "The nested Wayland output follows the content’s HDR state. An HDR flag change requests a fresh frame on every backend. SDL recreates its Vulkan swapchain. Wayland, DRM, headless, and OpenVR reuse their output images."
 source = "commit"
 
 [patch.image-description-ready]
