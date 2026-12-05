@@ -25,7 +25,7 @@ Gamescope paces queued frames against each output’s refresh. On a nested Wayla
 While variable refresh is active, Gamescope takes at most one queued FIFO frame per window in each refresh cycle. Requires patch [1](#patch-tests).
 
 <a name="source-frame-present-timing"></a>**31.** [**Presentation timing for generated frames**](https://github.com/KogasaPls/gamescope/blob/40f578f60c566dd526c81a21c98b32ecee96340c/layer/gamescope_frame_generation.h) · *Feature*\
-A frame generator can give the Vulkan layer a relative target for each interpolated frame. Gamescope measures each target from the last application frame, so a sequence of generated frames shares one timing reference.
+A frame generator that implements the private handshake in the linked header can supply a target for each interpolated frame, measured from the last application frame. No published implementation is known. The layer also forwards lsfg-vk’s present-info and present-query structures unchanged to the Vulkan layers below it.
 
 <a name="nested-producer-targets"></a>**52.** [**Scheduled presentation on nested Wayland**](https://github.com/KogasaPls/gamescope/blob/62557be0397fdca3e21b6f05b654ddf776457ab3/src/Utils/PresentTiming.h#L57) · *Fix*\
 Gamescope holds an image until the producer's presentation target even when the host refresh interval is unknown. Nearest-refresh mode uses a known interval to allow a slightly earlier release. A deferred FIFO image keeps its place only while the window still has a latch available for that refresh. Requires patches [28](#adaptive-sync-fifo-cap), [29](#adaptive-sync-presentation-feedback) and [50](#nested-feedback-content-plane).

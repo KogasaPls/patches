@@ -153,7 +153,7 @@ symbol = "static void send_guest_presentation("
 topic = true
 title = "Presentation timing for generated frames"
 group = "frame-pacing-and-scheduling"
-summary = "A frame generator can give the Vulkan layer a relative target for each interpolated frame. Gamescope measures each target from the last application frame, so a sequence of generated frames shares one timing reference."
+summary = "A frame generator that implements the private handshake in the linked header can supply a target for each interpolated frame, measured from the last application frame. No published implementation is known. The layer also forwards lsfg-vk’s present-info and present-query structures unchanged to the Vulkan layers below it."
 source = "layer/gamescope_frame_generation.h"
 
 [patch.nested-producer-targets]
