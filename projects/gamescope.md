@@ -63,7 +63,7 @@ For fullscreen frames, Gamescope forwards the client's tearing preference throug
 Gamescope marks its outer window as game content through `wp_content_type_v1` so the host desktop can use that hint when choosing scheduling or refresh policy. Requires patch [38](#tearing-hints).
 
 <a name="adaptive-sync-launch-tag"></a>**43.** [**Per-launch adaptive sync**](https://github.com/KogasaPls/gamescope/blob/eb3a493d670516c07daafd314c81a89bcdfa5382/src/Backends/WaylandBackend.cpp#L2272) · *Feature*\
-With `--adaptive-sync`, Gamescope tags its outer Wayland window when creating it so a host supporting toplevel tagging can match the `adaptive-sync` tag in a [per-window VRR rule](../features/adaptive-sync.md). Requires patch [41](#host-selection-sync).
+With `--adaptive-sync`, Gamescope tags its outer Wayland window when creating it so a host supporting toplevel tagging can match the `adaptive-sync` tag in a [per-window VRR rule](../features/adaptive-sync.md). The patch raises the `wayland-protocols` build requirement to 1.43. Requires patch [41](#host-selection-sync).
 
 ## Rendering and scanout
 
@@ -242,16 +242,18 @@ On Wayland, `--force-grab-cursor` confines a visible cursor to the nested window
 ### Clipboard sharing
 
 <a name="host-selection-sync"></a>**41.** [**Clipboard and primary selection**](https://github.com/KogasaPls/gamescope/blob/4ffadc0d649fe5cf97eefa68efa2daf0ca033a61/src/Backends/WaylandSelection.cpp) · *Feature*\
-Host applications and nested clients share clipboard and primary-selection text through Wayland data control (requires `wayland-protocols` 1.39 or newer at build time). Requires patches [1](#patch-tests) and [39](#content-type).
+Host applications and nested clients share clipboard and primary-selection text through Wayland data control. The patch raises the `wayland-protocols` build requirement to 1.39; [Build and tests](#build-and-tests) gives the requirement of the full stack. Requires patches [1](#patch-tests) and [39](#content-type).
 
 ### XTEST input bridge
 
 Steam Input can send a controller’s emulated keystrokes and relative mouse movement to the desktop’s Xwayland server. The optional XTEST bridge forwards those controls to the game when Gamescope’s native Wayland window has keyboard focus.
 
 <a name="host-xtest-mouse"></a>**42.** [**Host XTEST input**](https://github.com/KogasaPls/gamescope/blob/99bf817ed1a577ca1695a76a568280eb0a7a2180/src/Backends/HostXTestInput.hpp) · *Feature*\
-An experimental bridge for hosts whose Xwayland handles XTEST inside the X server, such as Sway. While Gamescope is focused, it takes over the host's XTEST devices: relative motion and key events from every host XTEST client, including automation and auto-type tools, go to the game instead of the desktop, and every other XTEST request, such as clicks, scrolling, and absolute motion, reaches neither. Enable it at startup with `GAMESCOPE_WAYLAND_XTEST_MOUSE=1` (requires XTEST, RECORD, and XI2). Leave it off where Xwayland sends XTEST input to the compositor through libei, because the game then receives emulated motion twice. The bridge also receives the keyboard and pointer input of host X11 applications, and discards it. Requires patches [1](#patch-tests), [6](#modifier-forwarding), [17](#wayland-client-buffer), [40](#pointer-focus-churn) and [41](#host-selection-sync).
+An experimental bridge for hosts whose Xwayland handles XTEST inside the X server, such as Sway. While Gamescope is focused, it takes over the host's XTEST devices: relative motion and key events from every host XTEST client, including automation and auto-type tools, go to the game instead of the desktop, and every other XTEST request, such as clicks, scrolling, and absolute motion, reaches neither. Enable it at startup with `GAMESCOPE_WAYLAND_XTEST_MOUSE=1` (requires XTEST, RECORD, and XI2). Leave it off where Xwayland sends XTEST input to the compositor through libei, because the game then receives emulated motion twice. The bridge also receives the keyboard and pointer input of host X11 applications, and discards it. Building the patch requires `xcb-record`, `xcb-xinput`, and `xkbcommon` 1.10.0 or newer, whether or not the bridge is enabled at run time. Requires patches [1](#patch-tests), [6](#modifier-forwarding), [17](#wayland-client-buffer), [40](#pointer-focus-churn) and [41](#host-selection-sync).
 
 ## Build and tests
+
+Building the full stack requires `wayland-protocols` 1.43 or newer, `wayland-server` 1.23 or newer, `xkbcommon` 1.10.0 or newer, and the `xcb-record` and `xcb-xinput` libraries. A build of the Vulkan layer, which is on by default, also runs the `patch` program.
 
 <a name="patch-tests"></a>**1.** [**Meson patch tests**](https://github.com/KogasaPls/gamescope/commit/b74021ed4976cbdf3d604a9038ef58d334087601) · *Change*\
 Meson builds downstream helper tests as a separate target and runs the linked Gamescope binary with `--version` to catch startup failures.
