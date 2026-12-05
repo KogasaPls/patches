@@ -77,6 +77,8 @@ Exposes `commit-timing-v1` so a Wayland client can specify the earliest time a s
 
 ## Source
 
+Each “Requires” list names direct patch prerequisites. A patch can depend on another patch’s code or need its edits to apply the diff cleanly. A standalone topic includes those patches and their prerequisites, so it can also change unrelated behavior.
+
 To use a single change, look for its standalone topic branch under `topic/` in the [fork's branch list](https://github.com/KogasaPls/sway/branches). It includes the change's prerequisites from this repository and may start from an earlier upstream revision.
 
 - [Full patch series](https://github.com/KogasaPls/sway/tree/patched/full-stack)

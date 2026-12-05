@@ -3,6 +3,7 @@ title = "Sway"
 intro = "Sway is a tiling Wayland compositor built on [wlroots](wlroots.md). It arranges windows in a tree of containers, decides which surface receives keyboard and pointer input, and controls display refresh policy."
 fork = "https://github.com/KogasaPls/sway"
 upstream-commit = "https://github.com/swaywm/sway/commit/{sha}"
+source-note = "Each “Requires” list names direct patch prerequisites. A patch can depend on another patch’s code or need its edits to apply the diff cleanly. A standalone topic includes those patches and their prerequisites, so it can also change unrelated behavior."
 
 [section.layout]
 title = "Layout"
