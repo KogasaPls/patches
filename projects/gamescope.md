@@ -89,7 +89,7 @@ Gamescope composites layers that lack a backend framebuffer and handles their te
 Before allocating a scanout buffer, Gamescope checks the Vulkan image size limit for each DRM format modifier and skips modifiers too small for the requested dimensions. Adapted from [njdom24's PR #2049](https://github.com/ValveSoftware/gamescope/pull/2049).
 
 <a name="nested-scanout-feedback"></a>**49.** [**Scanout format feedback**](https://github.com/KogasaPls/gamescope/blob/2fbeca33c644e43fa91e6cc422a8df38279eab68/src/dmabuf_feedback_helpers.hpp) · *Fix*\
-The client supplying the visible buffer receives the host's per-surface scanout formats so it can allocate images eligible for direct scanout. Requires patches [1](#patch-tests), [4](#confine-region) and [47](#hdr-offer-from-host).
+The client surface supplying a visible buffer, including a subsurface such as the Vulkan surface of Wine's Wayland driver, receives the host's per-surface scanout formats so it can allocate images eligible for direct scanout. A surface keeps the formats when Gamescope moves it to another host plane. Requires patches [1](#patch-tests), [4](#confine-region) and [47](#hdr-offer-from-host).
 
 ### Vulkan compatibility
 

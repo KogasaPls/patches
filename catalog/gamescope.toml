@@ -259,7 +259,7 @@ topic = true
 title = "Scanout format feedback"
 group = "direct-scanout-and-compositing"
 type = "fix"
-summary = "The client supplying the visible buffer receives the host's per-surface scanout formats so it can allocate images eligible for direct scanout."
+summary = "The client surface supplying a visible buffer, including a subsurface such as the Vulkan surface of Wine's Wayland driver, receives the host's per-surface scanout formats so it can allocate images eligible for direct scanout. A surface keeps the formats when Gamescope moves it to another host plane."
 source = "src/dmabuf_feedback_helpers.hpp"
 
 [patch.modifier-max-extent]
