@@ -1,6 +1,6 @@
 # Refreshing a project catalog
 
-Run `patch-stack catalog` from the collection root. Each project has an editorial catalog in `catalog/PROJECT.toml`, a Git snapshot in `catalog/PROJECT-stack.json`, and a generated page in `projects/PROJECT.md`. The snapshot pins the upstream base, stack tip, patch commits, dependencies, and any selected topic commits or source lines.
+Run the `just` recipes, which wrap `patch-stack catalog`, from the collection root. Each project has an editorial catalog in `catalog/PROJECT.toml`, a Git snapshot in `catalog/PROJECT-stack.json`, and a generated page in `projects/PROJECT.md`. The snapshot pins the upstream base, stack tip, patch commits, dependencies, and any selected topic commits or source lines.
 
 Related patches appear together, each with its position in the snapshot’s application order. Each title links to its pinned source, and local prerequisites link to their entries by stack number. Runtime switches have their own reference when a project defines them. The Source section points to the fork’s branch list when standalone topic branches are available.
 
@@ -8,8 +8,8 @@ For an editorial change, edit the TOML, preview the page, then write and check i
 
 ```sh
 PROJECT=gamescope
-patch-stack catalog "$PROJECT"
-patch-stack catalog "$PROJECT" --write
+just render "$PROJECT"
+just write "$PROJECT"
 patch-stack catalog "$PROJECT" --check
 python3 tools/check-links.py
 ```
@@ -57,28 +57,21 @@ Use a reviewed file path for the source link when a commit message or test fixtu
 <a name="refresh-the-public-source-range"></a>
 ## Refreshing the public source range
 
-After publishing the stack and its standalone topics, select the fork and upstream for the project. Set `UPSTREAM_BRANCH` to the upstream branch used as the stack base.
+After publishing the stack and its standalone topics, preview the refresh.
 
 ```sh
 PROJECT=gamescope
-FORK_URL=https://github.com/KogasaPls/gamescope.git
-UPSTREAM_URL=https://github.com/ValveSoftware/gamescope.git
-UPSTREAM_BRANCH=master
-
-source_repo=$(mktemp -d)
-git clone --quiet --bare "$FORK_URL" "$source_repo"
-git -C "$source_repo" fetch --quiet --no-tags "$UPSTREAM_URL" \
-    "refs/heads/$UPSTREAM_BRANCH:refs/remotes/upstream/$UPSTREAM_BRANCH"
-tip=$(git -C "$source_repo" rev-parse patched/full-stack)
-base=$(git -C "$source_repo" merge-base "refs/remotes/upstream/$UPSTREAM_BRANCH" "$tip")
-patch-stack catalog "$PROJECT" --source "$source_repo" --refresh "$base" "$tip"
+just refresh "$PROJECT"
 ```
 
-The preview checks the public stack tip and verifies each selected topic against the patch and its prerequisites. When the range changes, inspect the printed `git range-diff` in a checkout containing both ranges. Review new or retired entries, switches, source paths, and provenance. Pass `--previous FILE` to check an earlier page's patch anchors during migration.
+The recipe clones the fork named in the catalog's `[project]` table and fetches the upstream branch from the repository in `upstream-commit`. The stack tip is the fork's `patched/full-stack` branch, and the stack base is the merge base of that tip and the upstream branch. Pass the upstream branch as a second argument when the stack is not based on `master`.
+
+The preview checks the public stack tip, verifies each selected topic against the patch and its prerequisites, and prints the resulting change to the project page as a diff. When the range changes, inspect the printed `git range-diff` in a checkout containing both ranges. Review new or retired entries, switches, source paths, and provenance.
 
 ```sh
-patch-stack catalog "$PROJECT" --source "$source_repo" --refresh "$base" "$tip" --write
-patch-stack catalog "$PROJECT" --source "$source_repo" --check
+just refresh-write "$PROJECT"
 python3 tools/check-links.py
 git diff -- catalog/ "projects/$PROJECT.md"
 ```
+
+`refresh-write` writes the snapshot and the page, then verifies the recorded metadata against the pinned source. To check an earlier page's patch anchors during migration, run `patch-stack catalog` directly with `--previous FILE`.
