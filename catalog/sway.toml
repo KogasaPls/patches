@@ -63,14 +63,17 @@ title = "Build and tests"
 group = "splits-and-tiling"
 type = "feature"
 title = "Long-side tiling"
-summary = "On every workspace, a new tiled window or a window returning from floating splits the focused container along its longer axis. From the second window onward this takes precedence over `default_orientation`. Tabbed and stacked containers keep their layout. An explicit `split h` or `split v` on an empty workspace or its only tiled window sets the axis for the next tiled sibling. The workspace clears that choice when its last tiled window leaves. There is no configuration command for long-side tiling."
+summary = """
+When a new tiled window joins a focused window or a one-child group, Sway chooses the longer axis of that target. If the existing row or column already runs that way, the new window joins it. A multi-child group keeps its layout and gets a sibling. A window returning from floating uses the long axis only when the last tiled focus was a window. If focus was on a group, the window joins that group.
+
+Long-side tiling takes precedence over `default_orientation` after the first window. It leaves tabbed, stacked and fullscreen layouts alone. An explicit `split h` or `split v` on an empty workspace or its only tiled window sets the axis for the next tiled sibling. The workspace clears that choice when its last tiled window leaves. Long-side tiling has no configuration command."""
 topic = true
 
 [patch.normalize-split-wrappers]
 group = "splits-and-tiling"
 type = "change"
 title = "Split normalization"
-summary = "After a move, Sway automatically removes empty or redundant wrapper containers while preserving nested split groups and explicitly created split containers. This cleanup has no configuration command."
+summary = "After a move, Sway removes empty or redundant wrapper containers while preserving nested groups and explicit splits. A split left alone by a sibling’s move can still be undone with `split none`. This cleanup has no configuration command."
 topic = true
 
 [patch.fullscreen-split-move-crash]
@@ -123,7 +126,7 @@ topic = true
 group = "keyboard-focus"
 type = "fix"
 title = "Derived layer exclusivity"
-summary = "Computes keyboard exclusivity directly from the focused layer so rearranging an unrelated output cannot clear it."
+summary = "Computes keyboard exclusivity directly from the focused layer. Rearranging another output or moving the pointer over an interactive panel preserves an exclusive launcher’s keyboard focus."
 relations = { "Adapted from" = "the first commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262)" }
 topic = true
 
@@ -138,21 +141,21 @@ topic = true
 group = "pointer-constraints"
 type = "feature"
 title = "Client pointer warps"
-summary = "Implements `wp_pointer_warp_v1`. The client holding the active pointer lock can warp the pointer even under `mouse_warping none`. Without that lock, a warp requires `mouse_warping output` or `mouse_warping container`. Every warp needs pointer focus, a valid serial issued to the client, and an uncovered destination on its surface inside any active confinement region. This raises Sway’s `wayland-protocols` build requirement to 1.45."
+summary = "Implements `wp_pointer_warp_v1`. The client holding the active pointer lock can warp the pointer even under `mouse_warping none`. Without that lock, a warp requires `mouse_warping output` or `mouse_warping container`. Every warp needs pointer focus, a valid serial issued to the client, and an uncovered destination on its surface inside any active confinement region. During a drag, Sway checks the target against the current surface position. This raises Sway’s `wayland-protocols` build requirement to 1.45."
 topic = true
 
 [patch.adaptive-sync-auto]
 group = "adaptive-sync"
 type = "feature"
 title = "Automatic output policy"
-summary = "Adds `adaptive_sync auto` so Sway switches a capable display to variable refresh for a fullscreen window and returns the desktop to fixed refresh. A client's output configuration test, such as `wlr-randr --dryrun`, succeeds when the configuration would apply with a fallback that turns adaptive sync off, because the apply succeeds the same way."
+summary = "Adds `adaptive_sync auto` so Sway switches a capable display to variable refresh for a fullscreen window and returns the desktop to fixed refresh. A global fullscreen change takes effect when Sway arranges the new scene. A configuration test such as `wlr-randr --dryrun` succeeds if the configuration would apply with adaptive sync turned off as a fallback."
 topic = true
 
 [patch.adaptive-sync-opt-in]
 group = "adaptive-sync"
 type = "feature"
 title = "Per-window VRR permission"
-summary = "Narrows `adaptive_sync auto` to fullscreen windows on the active workspace with `allow_adaptive_sync yes` while the session is unlocked. The `no` and `toggle` values revoke or flip permission. See [Per-launch adaptive sync](../features/adaptive-sync.md) for matching Gamescope's launch tag."
+summary = "Narrows `adaptive_sync auto` to permitted fullscreen windows on the active workspace while the session is unlocked. Grant permission with `allow_adaptive_sync yes`, revoke it with `no` or flip it with `toggle`. Permission follows the window between outputs and expires when it unmaps. See [Per-launch adaptive sync](../features/adaptive-sync.md) for matching Gamescope’s launch tag."
 topic = true
 
 [patch.vrr-cursor-pacing]
@@ -180,8 +183,8 @@ topic = true
 [patch.meson-tests]
 group = "build-and-tests"
 type = "change"
-title = "Headless tests in Meson"
-summary = "Runs the adaptive-sync and fullscreen-damage tests against the configured Sway build with `meson test`. Meson reports a test as skipped when a required tool is missing."
+title = "Policy and headless session tests in Meson"
+summary = "Runs the adaptive-sync policy test without starting a compositor. The policy test and fullscreen-damage logger use the wlroots dependency selected when Meson configured Sway. `meson test` also runs two headless session tests for adaptive sync and fullscreen damage, skipping each when its prerequisites are missing."
 topic = true
 
 [retired.commit-timing]

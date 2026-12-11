@@ -13,70 +13,75 @@ To apply the full stack, follow the patch numbers across sections.
 
 ### Splits and tiling
 
-<a name="normalize-split-wrappers"></a>**1.** [**Split normalization**](https://github.com/KogasaPls/sway/commit/b3ec76a74b33b72c9d42ac2e3c1100766053262c) · *Change*\
-After a move, Sway automatically removes empty or redundant wrapper containers while preserving nested split groups and explicitly created split containers. This cleanup has no configuration command.
+<a name="normalize-split-wrappers"></a>**1.** [**Split normalization**](https://github.com/KogasaPls/sway/commit/c64911b1af13435d727020ae64bdfd0fb9f3b6d3) · *Change*\
+After a move, Sway removes empty or redundant wrapper containers while preserving nested groups and explicit splits. A split left alone by a sibling’s move can still be undone with `split none`. This cleanup has no configuration command.
 
-<a name="long-side-autotiling"></a>**2.** [**Long-side tiling**](https://github.com/KogasaPls/sway/commit/42acb2d27370f23fb5fe832e941a9466d80d4145) · *Feature*\
-On every workspace, a new tiled window or a window returning from floating splits the focused container along its longer axis. From the second window onward this takes precedence over `default_orientation`. Tabbed and stacked containers keep their layout. An explicit `split h` or `split v` on an empty workspace or its only tiled window sets the axis for the next tiled sibling. The workspace clears that choice when its last tiled window leaves. There is no configuration command for long-side tiling. Requires patch [1](#normalize-split-wrappers).
+<a name="long-side-autotiling"></a>**2.** [**Long-side tiling**](https://github.com/KogasaPls/sway/commit/90b5744594e8f38e0686472b0d5a9ef24a0cec68) · *Feature*
+
+When a new tiled window joins a focused window or a one-child group, Sway chooses the longer axis of that target. If the existing row or column already runs that way, the new window joins it. A multi-child group keeps its layout and gets a sibling. A window returning from floating uses the long axis only when the last tiled focus was a window. If focus was on a group, the window joins that group.
+
+Long-side tiling takes precedence over `default_orientation` after the first window. It leaves tabbed, stacked and fullscreen layouts alone. An explicit `split h` or `split v` on an empty workspace or its only tiled window sets the axis for the next tiled sibling. The workspace clears that choice when its last tiled window leaves. Long-side tiling has no configuration command.
+
+Requires patch [1](#normalize-split-wrappers).
 
 ### Moves and swaps
 
-<a name="fullscreen-split-move-crash"></a>**3.** [**Fullscreen split moves**](https://github.com/KogasaPls/sway/commit/8f6a803d70d404d6aac9d65005cd4a642df3631a) · *Fix*\
+<a name="fullscreen-split-move-crash"></a>**3.** [**Fullscreen split moves**](https://github.com/KogasaPls/sway/commit/aa96e04df5e45dd3c17471aeaad1c29c54fa1924) · *Fix*\
 Keeps a workspace-fullscreen split container intact when moving it to an empty workspace instead of unwrapping it and crashing during arrangement. Imported from [Alexander Schrab's PR #9306](https://github.com/swaywm/sway/pull/9306). Requires patch [1](#normalize-split-wrappers).
 
-<a name="floater-content-coords"></a>**4.** [**Cross-output floating moves**](https://github.com/KogasaPls/sway/commit/6ee003f21d05ca4281a8689d3a75569526235605) · *Fix*\
+<a name="floater-content-coords"></a>**4.** [**Cross-output floating moves**](https://github.com/KogasaPls/sway/commit/edbc4ad04e6c8b71aae6d5ead49053cb667b9eb4) · *Fix*\
 Moves a floating window's content coordinates alongside its frame when moving between outputs so popups and later resizes use the new position. Imported from [Zbyněk Lstibůrek's PR #9317](https://github.com/swaywm/sway/pull/9317).
 
-<a name="swap-scratchpad-child-crash"></a>**5.** [**Hidden scratchpad swaps**](https://github.com/KogasaPls/sway/commit/4d5029ce68ece057fa1ed4f9fd097d602bd9bcad) · *Fix*\
+<a name="swap-scratchpad-child-crash"></a>**5.** [**Hidden scratchpad swaps**](https://github.com/KogasaPls/sway/commit/638c6e93fab402b2e13b45dc3587d94ad236eeb4) · *Fix*\
 Rejects `swap` commands targeting a child inside a hidden scratchpad container before Sway can dereference a missing workspace and crash. Imported from [Martin Trojer's PR #9311](https://github.com/swaywm/sway/pull/9311).
 
 ## Focus and input
 
 ### Keyboard focus
 
-<a name="xwayland-or-focus-gate"></a>**6.** [**Xwayland focus gate**](https://github.com/KogasaPls/sway/commit/7d6cdfdf13fc499231839cadc3ec18c8c8b67652) · *Fix*\
+<a name="xwayland-or-focus-gate"></a>**6.** [**Xwayland focus gate**](https://github.com/KogasaPls/sway/commit/9a5fcc2651ecc613dd4524b7f7acd100f4419a4e) · *Fix*\
 While a view has keyboard focus, an X11 override-redirect window can take focus on map only if the X server reports a client process ID matching that view’s. An unknown PID keeps focus on the current view. An exclusive keyboard layer also keeps focus. Clicking the window can still focus it. The map-time rule has no configuration command.
 
-<a name="exclusive-layer-refocus"></a>**8.** [**Exclusive-layer refocus**](https://github.com/KogasaPls/sway/commit/38d13925feea80fb1e534296eb11a8d71be1a483) · *Fix*\
+<a name="exclusive-layer-refocus"></a>**8.** [**Exclusive-layer refocus**](https://github.com/KogasaPls/sway/commit/7f7fd606a3f2902cb2554b4b395ef834ad0403a4) · *Fix*\
 Launchers such as `fuzzel` can request exclusive keyboard focus through Wayland layer-shell. Sway avoids redundant refocusing on pointer motion so the launcher keeps the keyboard and stays open.
 
-<a name="layer-focus-transfer-guard"></a>**9.** [**Layer focus handoff**](https://github.com/KogasaPls/sway/commit/d822bfb0dc62c265c3795344aeb2f9e4bf071d5e) · *Fix*\
+<a name="layer-focus-transfer-guard"></a>**9.** [**Layer focus handoff**](https://github.com/KogasaPls/sway/commit/e732597b77b369f9abf1299dfd53e884c2ecfb38) · *Fix*\
 When a layer surface unmaps, Sway updates only the seats that focused it. For an exclusive surface, Sway can hand off keyboard focus to a mapped overlay on another output if the overlay belongs to the same client and also requests exclusive focus. Adapted from the second commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262).
 
-<a name="exclusive-layer-derived"></a>**10.** [**Derived layer exclusivity**](https://github.com/KogasaPls/sway/commit/2291518f4438553229925681e52f8085a833a384) · *Fix*\
-Computes keyboard exclusivity directly from the focused layer so rearranging an unrelated output cannot clear it. Adapted from the first commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262). Requires patches [6](#xwayland-or-focus-gate), [8](#exclusive-layer-refocus) and [9](#layer-focus-transfer-guard).
+<a name="exclusive-layer-derived"></a>**10.** [**Derived layer exclusivity**](https://github.com/KogasaPls/sway/commit/a83191d13c109eb38e838aa8a286cab7674dd884) · *Fix*\
+Computes keyboard exclusivity directly from the focused layer. Rearranging another output or moving the pointer over an interactive panel preserves an exclusive launcher’s keyboard focus. Adapted from the first commit of [Mark Stosberg's PR #9262](https://github.com/swaywm/sway/pull/9262). Requires patches [6](#xwayland-or-focus-gate), [8](#exclusive-layer-refocus) and [9](#layer-focus-transfer-guard).
 
 ### Pointer constraints
 
-<a name="no-constraint-hint-warp"></a>**7.** [**Pointer-constraint warp suppression**](https://github.com/KogasaPls/sway/commit/c12aa4f4d6e4165ac0a570fb31d2fb349b0691c4) · *Change*\
+<a name="no-constraint-hint-warp"></a>**7.** [**Pointer-constraint warp suppression**](https://github.com/KogasaPls/sway/commit/4159ef6bd9e2a9e5434751dd9dd92985f5331ef2) · *Change*\
 With `mouse_warping none`, Sway ignores a client’s suggested cursor position when releasing a pointer constraint. The default `mouse_warping output` keeps upstream behavior. Constraint hints have no separate setting.
 
-<a name="pointer-warp-v1"></a>**16.** [**Client pointer warps**](https://github.com/KogasaPls/sway/commit/f90f9bb34b35ce90f91d7fc3a7a2b1711d3724de) · *Feature*\
-Implements `wp_pointer_warp_v1`. The client holding the active pointer lock can warp the pointer even under `mouse_warping none`. Without that lock, a warp requires `mouse_warping output` or `mouse_warping container`. Every warp needs pointer focus, a valid serial issued to the client, and an uncovered destination on its surface inside any active confinement region. This raises Sway’s `wayland-protocols` build requirement to 1.45. Requires patch [7](#no-constraint-hint-warp).
+<a name="pointer-warp-v1"></a>**16.** [**Client pointer warps**](https://github.com/KogasaPls/sway/commit/1228c5ceda67c4d65a9cc0047ec7fa39e6237c44) · *Feature*\
+Implements `wp_pointer_warp_v1`. The client holding the active pointer lock can warp the pointer even under `mouse_warping none`. Without that lock, a warp requires `mouse_warping output` or `mouse_warping container`. Every warp needs pointer focus, a valid serial issued to the client, and an uncovered destination on its surface inside any active confinement region. During a drag, Sway checks the target against the current surface position. This raises Sway’s `wayland-protocols` build requirement to 1.45. Requires patch [7](#no-constraint-hint-warp).
 
 ## Adaptive sync
 
-<a name="vrr-cursor-pacing"></a>**11.** [**VRR cursor pacing**](https://github.com/KogasaPls/sway/commit/99752000adfe891f1d24e34af020fd169ef45022) · *Fix*\
+<a name="vrr-cursor-pacing"></a>**11.** [**VRR cursor pacing**](https://github.com/KogasaPls/sway/commit/c440a17d770b23a976670f4d8308eded662ab7f2) · *Fix*\
 While adaptive sync is active on an output, Sway can defer a hardware-cursor-only refresh for up to 1/30 s after the last content frame. This fixed interval lets the next game frame carry the cursor update and reduces extra refreshes that can cause brightness swings. Requires [the wlroots scene-content query](wlroots.md#scene-content-changes).
 
-<a name="adaptive-sync-auto"></a>**12.** [**Automatic output policy**](https://github.com/KogasaPls/sway/commit/bf49925e7c73f7efa958bb28bf5b4abd3cb74cf6) · *Feature*\
-Adds `adaptive_sync auto` so Sway switches a capable display to variable refresh for a fullscreen window and returns the desktop to fixed refresh. A client's output configuration test, such as `wlr-randr --dryrun`, succeeds when the configuration would apply with a fallback that turns adaptive sync off, because the apply succeeds the same way. Requires patch [11](#vrr-cursor-pacing).
+<a name="adaptive-sync-auto"></a>**12.** [**Automatic output policy**](https://github.com/KogasaPls/sway/commit/7dcb4ebe7bbca096395d8a08abe7fbd9c00c7c1d) · *Feature*\
+Adds `adaptive_sync auto` so Sway switches a capable display to variable refresh for a fullscreen window and returns the desktop to fixed refresh. A global fullscreen change takes effect when Sway arranges the new scene. A configuration test such as `wlr-randr --dryrun` succeeds if the configuration would apply with adaptive sync turned off as a fallback. Requires patch [11](#vrr-cursor-pacing).
 
-<a name="adaptive-sync-opt-in"></a>**13.** [**Per-window VRR permission**](https://github.com/KogasaPls/sway/commit/f7e7e89b74c46cf2c4351928997dcd517027c043) · *Feature*\
-Narrows `adaptive_sync auto` to fullscreen windows on the active workspace with `allow_adaptive_sync yes` while the session is unlocked. The `no` and `toggle` values revoke or flip permission. See [Per-launch adaptive sync](../features/adaptive-sync.md) for matching Gamescope's launch tag. Requires patch [12](#adaptive-sync-auto).
+<a name="adaptive-sync-opt-in"></a>**13.** [**Per-window VRR permission**](https://github.com/KogasaPls/sway/commit/9a545f1b2769aff342cc649013bd5c1f696b3d39) · *Feature*\
+Narrows `adaptive_sync auto` to permitted fullscreen windows on the active workspace while the session is unlocked. Grant permission with `allow_adaptive_sync yes`, revoke it with `no` or flip it with `toggle`. Permission follows the window between outputs and expires when it unmaps. See [Per-launch adaptive sync](../features/adaptive-sync.md) for matching Gamescope’s launch tag. Requires patch [12](#adaptive-sync-auto).
 
 ## Fullscreen rendering
 
-<a name="fullscreen-transaction-damage"></a>**14.** [**Fullscreen transaction damage**](https://github.com/KogasaPls/sway/commit/31ebf6e60e9801f1e86b452930cf1f00dfc8da90) · *Fix*\
+<a name="fullscreen-transaction-damage"></a>**14.** [**Fullscreen transaction damage**](https://github.com/KogasaPls/sway/commit/0d95645e8cb48d5d41a9e04db90f22f64387693c) · *Fix*\
 Keeps the visible fullscreen subtree on its layer while Sway arranges hidden containers, so an unrelated transaction can leave an unchanged fullscreen frame on screen.
 
-<a name="fullscreen-output-scale"></a>**15.** [**Fullscreen output scale**](https://github.com/KogasaPls/sway/commit/fc9c6e6da3f700e71d562820918714bdd3eb920a) · *Fix*\
+<a name="fullscreen-output-scale"></a>**15.** [**Fullscreen output scale**](https://github.com/KogasaPls/sway/commit/f700abd2a4a2a2204f2528d53668b947220aba25) · *Fix*\
 Sends the workspace output’s preferred scale to the fullscreen window even when an opaque child surface covers it, so the client can choose the right buffer scale.
 
 ## Build and tests
 
-<a name="meson-tests"></a>**17.** [**Headless tests in Meson**](https://github.com/KogasaPls/sway/commit/298815ce6952f3cc54ca6d7b11f0416ad71d9556) · *Change*\
-Runs the adaptive-sync and fullscreen-damage tests against the configured Sway build with `meson test`. Meson reports a test as skipped when a required tool is missing. Requires patches [13](#adaptive-sync-opt-in) and [14](#fullscreen-transaction-damage).
+<a name="meson-tests"></a>**17.** [**Policy and headless session tests in Meson**](https://github.com/KogasaPls/sway/commit/0c5301efdf3a2d53101ae113153206e94cd4a321) · *Change*\
+Runs the adaptive-sync policy test without starting a compositor. The policy test and fullscreen-damage logger use the wlroots dependency selected when Meson configured Sway. `meson test` also runs two headless session tests for adaptive sync and fullscreen damage, skipping each when its prerequisites are missing. Requires patches [13](#adaptive-sync-opt-in) and [14](#fullscreen-transaction-damage).
 
 ## Reference
 
@@ -91,5 +96,5 @@ Each “Requires” list names direct patch prerequisites. A patch can depend on
 To use a single change, look for its standalone topic branch under `topic/` in the [fork's branch list](https://github.com/KogasaPls/sway/branches). It includes the change's prerequisites from this repository and may start from an earlier upstream revision.
 
 - [Full patch series](https://github.com/KogasaPls/sway/tree/patched/full-stack)
-- [Cataloged revision](https://github.com/KogasaPls/sway/tree/298815ce6952f3cc54ca6d7b11f0416ad71d9556)
-- [Upstream base](https://github.com/swaywm/sway/commit/2dbdca1085c3334c05c970b89b99a22f07dca4da)
+- [Cataloged revision](https://github.com/KogasaPls/sway/tree/0c5301efdf3a2d53101ae113153206e94cd4a321)
+- [Upstream base](https://github.com/swaywm/sway/commit/a4e186d85f7205fe8033624aeeb5e640651c051d)

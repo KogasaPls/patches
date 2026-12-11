@@ -21,6 +21,8 @@ output <output> adaptive_sync auto
 for_window [app_id="^gamescope$" tag="^adaptive-sync$"] allow_adaptive_sync yes
 ```
 
+Permission follows a mapped window between workspaces and displays. When the window unmaps, Sway clears the permission. On the next map, the rule runs again against the window’s current app ID and tag.
+
 ## Launch and verify
 
 Run the game in a fullscreen Gamescope Wayland window (replace `GAME` with its executable and arguments):
