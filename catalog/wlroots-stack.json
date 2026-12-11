@@ -1,6 +1,6 @@
 {
   "base": "e80d121ff070bd7337efc02ddbd138a989b71ab8",
-  "tip": "79527358810b388e81f4ff42d7259dac60c1c78d",
+  "tip": "a0336ecf51900acf0d0c7aec6e5b9ec141298479",
   "patches": [
     {
       "name": "environment-flag-defaults",
@@ -12,7 +12,7 @@
     },
     {
       "name": "explicit-buffer-acquires",
-      "commit": "ad374845b4b256188bcff07a3b502d5ca2232464",
+      "commit": "cf40f98e038d45b0a95566635827d0e27b5b87b2",
       "depends": [
         "environment-flag-defaults",
         "committed-sync-points"
@@ -23,37 +23,37 @@
     },
     {
       "name": "implicit-buffer-acquires",
-      "commit": "a5a647f294c9a2e99af012098aee5f9720c24e73",
+      "commit": "da1c603da0cc7db3de79fc47dd3ee8192cb7a12f",
       "depends": [
         "explicit-buffer-acquires"
       ]
     },
     {
       "name": "renderer-owned-fences",
-      "commit": "9984fe5181ebd20168f61c3845903c021c17f14d",
+      "commit": "379317d8a3f6d5c4b7a82568cac20fd9286081c7",
       "depends": [
         "implicit-buffer-acquires"
       ]
     },
     {
       "name": "scene-content-changes",
-      "commit": "a71ca0dbfa0bd434c9c23e3a418ffea5d1133fd0"
+      "commit": "95cb7e7555b8864a15c3fdccd767938748e4a9f5"
     },
     {
       "name": "disabled-cursor-plane",
-      "commit": "8b836d15dc9be31f621d70a2a553d31a868c0a79"
+      "commit": "20cc1857fe178992836a462e19a345b064742049"
     },
     {
       "name": "output-image-description",
-      "commit": "394ef3c7602e0308a0a6dc67ae910acab74dc494"
+      "commit": "33a41aadc2ba93c53bcc19e70c752687c2047718"
     },
     {
       "name": "prescaled-cursor-buffer",
-      "commit": "e26acbfec6fde7a4d7db7049a1a97c7f37ff40ce"
+      "commit": "0930f05a813e77af5cfb37d30a1c424834423745"
     },
     {
       "name": "fractional-damage-bounds",
-      "commit": "79527358810b388e81f4ff42d7259dac60c1c78d",
+      "commit": "a0336ecf51900acf0d0c7aec6e5b9ec141298479",
       "depends": [
         "output-image-description"
       ]

@@ -37,7 +37,14 @@ title = "Hardware cursors"
 title = "Explicit acquire deferral"
 group = "buffer-synchronization"
 type = "change"
-summary = "By default, wlroots waits for a client’s explicit acquire fence to signal before applying the surface update. Upstream waits only until the fence exists. Deferral keeps synchronized subsurfaces paired with their parent commit. Set `WLR_COMMIT_FENCE_DEFERRAL=0` at compositor startup to restore upstream fence scheduling. A surface may hold eight deferred buffers. The limits per client are 256 MiB and 64 fence descriptors, with 512 MiB and 512 descriptors across all clients. Over budget, wlroots can discard a buffer, mark the update with `WLR_SURFACE_STATE_BUFFER_DISCARDED`, and leave the previous frame on screen. If a synchronized transaction fits neither the budget nor the rules for discarding a whole transaction, wlroots disconnects the client with an implementation error."
+summary = """
+By default, wlroots waits for an explicit acquire fence to signal before applying a surface update. Upstream waits only until the fence exists. Set `WLR_COMMIT_FENCE_DEFERRAL=0` at compositor startup to restore upstream scheduling.
+
+Each surface can have eight attachments waiting on fences at once. The waits can account for up to 256 MiB of estimated buffer storage and 64 fence descriptors per client, or 512 MiB and 512 descriptors across the display. Reusing the same buffer on one surface counts its storage once while those waits overlap.
+
+Ready buffers can queue behind a wait without using that budget. A separate limit counts cached updates blocked by fences, including updates without a buffer. It allows 32 per surface, 512 per client and 4096 per display.
+
+Under pressure, wlroots can discard a superseded attachment and mark the update with `WLR_SURFACE_STATE_BUFFER_DISCARDED`. For a synchronized transaction it retires the discarded waits together and keeps the displayed child positions and stacking until the replacement applies. If the transaction exceeds the budget and cannot be discarded as a unit, wlroots can disconnect the client with an implementation error."""
 switches = { "WLR_COMMIT_FENCE_DEFERRAL=0" = "Restore upstream fence scheduling. wlroots reads this setting once per process." }
 
 [patch.committed-sync-points]
@@ -50,7 +57,7 @@ summary = "Keeps committed acquire and release points attached to queued buffers
 title = "Implicit DMA-BUF fence deferral"
 group = "buffer-synchronization"
 type = "change"
-summary = "When a DMA-BUF has no explicit acquire point, wlroots keeps the previous buffer on screen until its implicit fences signal. If the fences cannot be read or the wait fails, wlroots drops the new buffer. Kernels without sync-file export skip implicit deferral."
+summary = "When a DMA-BUF has no explicit acquire point, wlroots keeps the previous frame on screen until the implicit fences signal. If inspection, wait setup or the wait itself fails, wlroots discards an independent attachment. For a synchronized update, the same failure can disconnect the client with an implementation error. Kernels without sync-file export skip implicit deferral."
 
 [patch.renderer-owned-fences]
 title = "Renderer fence exclusion"
@@ -68,25 +75,25 @@ summary = "Allows internal boolean environment helpers to specify a caller-chose
 title = "Scene-content query"
 group = "scene-damage"
 type = "feature"
-summary = "Adds `wlr_scene_output_content_changed()` so Sway can distinguish a content frame from a cursor-only update during [VRR cursor pacing](sway.md#vrr-cursor-pacing). A gamma lookup-table change stays pending until an output commit applies it, including when a previously prepared output state is rejected or abandoned."
+summary = "Adds `wlr_scene_output_content_changed()` so Sway can distinguish a content frame from a cursor-only update during [VRR cursor pacing](sway.md#vrr-cursor-pacing). A scene gamma lookup table stays pending until applied. If a late commit restores an older hardware table, wlroots schedules a frame to reapply the current one."
 
 [patch.fractional-damage-bounds]
 title = "Fractional-scale damage clipping"
 group = "scene-damage"
 type = "fix"
-summary = "Clips filter padding to the drawn buffer. When an output’s physical size does not divide evenly by its scale, a change wholly on its neighbor no longer schedules a repaint just because rounding reaches its last pixel. Edge pixels still repaint when content spanning the boundary changes or is uncovered."
+summary = "Clips filter padding to the drawn buffer. At fractional scale, recoloring a rectangle visible only on a neighboring output avoids a repaint on this one, even when rounding reaches its last pixel. Moving a rectangle or changing its opacity still repaints exposed content at the edge."
 
 [patch.output-image-description]
 title = "Output color-change notifications"
 group = "output-color"
 type = "fix"
-summary = "Recomputes the preferred color image description for surfaces on an output when its color state changes in place, letting a fullscreen window learn that HDR turned on without moving between displays."
+summary = "Recomputes the preferred color image description for surfaces visible on an output when its color state changes in place. A fully covered parent can miss the update. [Gamescope follows the visible plane](gamescope.md#nested-connector-timing) so a child covering the window can supply the new preference."
 
 [patch.prescaled-cursor-buffer]
 title = "Pre-scaled cursor dimensions"
 group = "hardware-cursors"
 type = "fix"
-summary = "Keeps a pre-scaled cursor buffer at its exact pixel size. At 1.5× scale, expressing a 64×64-pixel buffer as 43×43 logical pixels would round back to 65×65 output pixels, exceeding the 64×64 hardware cursor plane. Keeping the original size preserves direct scanout on `amdgpu`."
+summary = "At fractional scale, keeps a full cursor buffer at its pixel size when both viewport dimensions match the nearest logical sizes. At 1.5×, a 64×64-pixel cursor with a 43×43 logical viewport then fits a 64×64 hardware cursor plane. A cropped source or a different requested size keeps its viewport scaling."
 
 [patch.disabled-cursor-plane]
 title = "Disabled cursor-plane omission"
