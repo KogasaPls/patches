@@ -79,7 +79,7 @@ title = "Output state"
 
 [group.display-color-and-hdr]
 title = "Display color and HDR"
-summary = "Enabling HDR in this fork adds HDR10 support for games even if an HDR-capable Wayland compositor reports SDR for the Gamescope window at startup. On HDR outputs, Gamescope switches between SDR and HDR to match the content. When compositing for an SDR output, Gamescope tone-maps HDR content."
+summary = "With HDR enabled, Gamescope can offer HDR10 to Xwayland games even if an HDR-capable Wayland host initially reports SDR for the window. Native Wayland Vulkan clients rely on driver support. Gamescope switches between SDR and HDR to match the content on HDR outputs and tone-maps HDR content when compositing for SDR."
 
 [group.pipewire-capture]
 title = "PipeWire capture"
@@ -154,7 +154,7 @@ symbol = "static void send_guest_presentation("
 topic = true
 title = "Presentation timing for generated frames"
 group = "frame-pacing-and-scheduling"
-summary = "A frame generator that implements the private handshake in the linked header can supply a target for each interpolated frame, measured from the last application frame. No published implementation is known. The layer also forwards lsfg-vk’s present-info and present-query structures unchanged to the Vulkan layers below it."
+summary = "A frame generator using the private handshake in the linked header can set a target for each interpolated frame relative to the last application frame. Gamescope forwards lsfg-vk’s present-info and present-query structures without changing the caller’s chain. If an unknown structure precedes metadata Gamescope must remove, the layer skips that structure and warns once. It preserves unknown structures after the last removal."
 source = "layer/gamescope_frame_generation.h"
 
 [patch.nested-producer-targets]
@@ -162,7 +162,7 @@ topic = true
 title = "Scheduled presentation on nested Wayland"
 group = "frame-pacing-and-scheduling"
 type = "fix"
-summary = "Gamescope holds an image until the producer's presentation target even when the host refresh interval is unknown. Nearest-refresh mode uses a known interval to allow a slightly earlier release. A deferred FIFO image keeps its place only while the window still has a latch available for that refresh."
+summary = "Gamescope holds an image until the producer’s presentation target, even when the host refresh interval is unknown. Nearest-refresh mode allows up to half a known host interval of leeway. A deferred FIFO image keeps its place only while the window still has a latch available for that refresh."
 source = "src/Utils/PresentTiming.h"
 symbol = "struct DeferredFifoLatch"
 
@@ -179,7 +179,7 @@ topic = true
 title = "Per-output pacing"
 group = "frame-pacing-and-scheduling"
 type = "fix"
-summary = "The compositor loop uses the new timing code on every backend, including DRM. Each nested Wayland output tracks its own refresh phase, repaint deadline, and presentation feedback, so fixed-refresh and adaptive-sync outputs can run at different rates. Windows, menus, and child surfaces follow the output that paints them. PipeWire capture follows the output that owns the captured content."
+summary = "The compositor loop uses the new timing code on every backend, including DRM. Each nested Wayland output tracks its own refresh phase, repaint deadline and presentation feedback, so fixed-refresh and adaptive-sync outputs can run at different rates. Windows, menus, child surfaces and PipeWire capture follow the output that paints the content. Gamescope also follows the visible content plane’s color preference when a child covers the parent."
 source = "commit"
 
 [patch.nested-feedback-content-plane]
@@ -195,7 +195,7 @@ topic = true
 title = "Guest and host frame logging"
 group = "presentation-feedback"
 type = "feature"
-summary = "Gamescope records host submissions and presentation results in one CSV file and can record incoming guest frames in another. Matching frame IDs connect a guest buffer commit to the host presentation for timing analysis."
+summary = "Gamescope can log guest buffer commits and host presentations to separate CSV files. Match only nonzero frame IDs when measuring latency. Gamescope copies a guest ID into the host log only for a visible, single-layer submission with a nonzero base ID, a content buffer other than the black backdrop and a host presentation clock of `CLOCK_MONOTONIC`. An extra child or overlay layer can leave the ID at zero."
 source = "commit"
 switches = { "GAMESCOPE_HOST_FRAME_LOG" = "Write host submission and presentation timing to a new CSV file at the supplied path.", "GAMESCOPE_GUEST_FRAME_LOG" = "Write guest buffer receipt times and frame IDs to a new CSV file at the supplied path." }
 
@@ -204,7 +204,7 @@ topic = true
 title = "Child surface presentation feedback"
 group = "presentation-feedback"
 type = "fix"
-summary = "Gamescope repaints the root window when a child surface maps or unmaps. On every backend it reports a presentation after a Gamescope output submits a frame containing visible pixels from the child’s commit. As upstream does for guest surfaces, Gamescope supplies its predicted presentation time. The host does not confirm each child frame. DRM submits a fresh frame when child feedback is pending. Feedback stays tied to the supplying commit even when synchronized commits reuse a buffer."
+summary = "Gamescope repaints the root window when a child maps or unmaps. A child commit with a presentation target waits until it is due. Once an output submits visible pixels from that commit, Gamescope reports a predicted presentation time without waiting for host confirmation. A busy output retries, and a hidden SDL window waits until it returns. Feedback follows the commit even when synchronized updates reuse a buffer. A submitted timed window frame keeps its result if another frame replaces it before the next refresh."
 source = "commit"
 
 [patch.presentation-feedback-cancel]
@@ -243,7 +243,7 @@ topic = true
 title = "Explicit host synchronization"
 group = "buffer-synchronization-and-reuse"
 type = "feature"
-summary = "On hosts supporting DRM synchronization objects, Gamescope passes an acquire point that tells the host when each frame is ready to read and waits for the host's release point before reusing the buffer."
+summary = "On hosts supporting DRM synchronization objects, Gamescope supplies an acquire point for each frame and waits for the host’s release point before reusing the buffer. If sync setup needs a retry, the previous buffer keeps its viewport. The producer’s release point also waits for any asynchronous Vulkan reads of the child buffer."
 source = "commit"
 switches = { "wayland_explicit_sync" = "Use host DRM synchronization objects when available. Enabled by default." }
 
@@ -309,7 +309,7 @@ topic = true
 title = "HDR10 for Vulkan and DXVK"
 group = "display-color-and-hdr"
 type = "fix"
-summary = "With `--hdr-enabled`, Gamescope offers HDR10 to Vulkan and DXVK clients when the Wayland host’s color-management protocol accepts HDR10, even if the physical output stays SDR."
+summary = "With `--hdr-enabled`, Gamescope offers HDR10 through its Xwayland Vulkan layer and sets `DXVK_HDR` for the launched application when the Wayland host’s color-management protocol accepts HDR10, even on an SDR output. On native Wayland surfaces, Vulkan clients see the formats the driver offers."
 source = "src/hdr_client_offer.hpp"
 
 [patch.content-driven-hdr]
@@ -345,7 +345,7 @@ source = "commit"
 topic = true
 title = "Wait for child buffers before capture"
 group = "pipewire-capture"
-summary = "PipeWire recordings and base-plane screenshots wait for the GPU work on each sampled subsurface or popup buffer to finish before reading its pixels."
+summary = "PipeWire recordings and base-plane screenshots wait for the GPU work on each sampled subsurface or popup buffer to finish. If Gamescope cannot import a required wait, it skips that submission."
 source = "src/rendervulkan.cpp"
 
 [patch.pipewire-child-commits]
@@ -359,14 +359,14 @@ source = "src/steamcompmgr.cpp"
 topic = true
 title = "PipeWire capture pacing"
 group = "pipewire-capture"
-summary = "PipeWire capture runs no faster than the maximum frame rate that the recording client negotiates, independently of the display refresh rate. A client that negotiates no maximum is captured at up to the display refresh rate."
+summary = "Gamescope paces PipeWire capture at the lower of the recording client’s negotiated maximum and the display refresh rate. With no negotiated maximum, the display rate still limits capture. Extra wakeups under adaptive sync share the same capture interval."
 source = "src/pipewire_capture_pacing.hpp"
 
 [patch.pipewire-capture-limits]
 topic = true
 title = "Capture size and rate limits"
 group = "pipewire-capture"
-summary = "The `--pipewire-capture-size` and `--pipewire-capture-fps` options cap recording dimensions and cadence independently of the game’s display. A recorder can negotiate a frame rate above the cap and still connect. Gamescope produces at most the capped rate, or the negotiated maximum if it is lower."
+summary = "The `--pipewire-capture-size` and `--pipewire-capture-fps` options cap recording dimensions and cadence without changing the game’s display. A smaller capture still shows the full selected region. A recorder can negotiate a rate above the cap and still connect. The lowest of the display rate, the negotiated maximum and the configured cap limits the capture rate."
 source = "commit"
 switches = { "--pipewire-capture-size WIDTHxHEIGHT" = "Bound the capture size while preserving aspect ratio. Both dimensions must be positive even integers.", "--pipewire-capture-fps FPS" = "Cap capture cadence independently of display refresh." }
 
@@ -420,7 +420,7 @@ source = "commit"
 topic = true
 title = "Window size tracking"
 group = "the-outer-window"
-summary = "With `--track-app-size`, the floating outer window resizes to match the focused client window (implying `--max-scale 1`)."
+summary = "With `--track-app-size`, the floating outer window follows the focused client’s size without changing the nested desktop. This implies `--max-scale 1`. The automatic scaler shrinks the client only when it would exceed the output. A smaller recording canvas still shows the entire visible region."
 source = "commit"
 switches = { "--track-app-size" = "Follow the focused app's window size.", "track_app_size_debug=1" = "Log viewport changes." }
 
@@ -480,7 +480,7 @@ source = "commit"
 topic = true
 title = "Empty-window timeout"
 group = "process-lifetime"
-summary = "With `--exit-when-empty`, Gamescope starts a grace period once the last displayable window closes and exits if none returns, even when a launcher leaves helper processes running."
+summary = "With `--exit-when-empty`, Gamescope starts a grace period when the last displayable window closes or unmaps. It exits if none returns, even when a launcher leaves helper processes running."
 source = "commit"
 switches = { "--exit-when-empty[=seconds]" = "Start shutdown after the last displayable window has been gone for this long (default 30 seconds). With the default shutdown grace period, surviving descendants receive SIGKILL 10 seconds later." }
 
@@ -506,7 +506,7 @@ topic = true
 title = "Host disconnect handling"
 group = "process-lifetime"
 type = "fix"
-summary = "If the host Wayland connection drops, Gamescope starts an orderly shutdown and releases host-held buffers so clients can keep presenting during the grace period."
+summary = "If the host Wayland connection drops, Gamescope starts an orderly shutdown and releases buffers held through implicit synchronization. Explicit attachments can remain held until the host signals release or the backend shuts down. A full output ring can then prevent further presentations during the grace period."
 relations = { "Adapted from" = "[adamsjo95's PR #2393](https://github.com/ValveSoftware/gamescope/pull/2393)" }
 source = "commit"
 
@@ -514,7 +514,7 @@ source = "commit"
 topic = true
 title = "Pointer focus during drags"
 group = "keyboard-and-pointer-events"
-summary = "The surface that receives a button press keeps pointer focus until the last held button is released, so drags and popups receive their matching release event."
+summary = "The surface that receives a button press keeps pointer focus until the last held button is released. A new surface’s pointer constraint waits for the handoff, so it cannot move the pointer midway through a drag."
 source = "commit"
 
 [patch.pointer-focus-churn]
@@ -522,7 +522,7 @@ topic = true
 title = "Input focus recovery"
 group = "keyboard-and-pointer-events"
 type = "fix"
-summary = "Gamescope keeps relative pointer motion flowing across host lock changes and releases any held buttons or keys when input focus leaves."
+summary = "Gamescope keeps relative pointer motion flowing across host lock changes and releases any held buttons or keys when input focus leaves. Closing another window restores the focused window’s request for relative motion."
 source = "commit"
 
 [patch.modifier-forwarding]
@@ -563,7 +563,7 @@ topic = true
 title = "Host-drawn cursor under pointer lock"
 group = "pointer-confinement"
 type = "change"
-summary = "With or without `--force-grab-cursor`, Gamescope asks the host to draw and move the cursor for the window holding the pointer lock. This requires a host that applies `wp_pointer_warp_v1` requests from the lock holder, as [patched Sway does](sway.md#pointer-warp-v1). If the host advertises the protocol but only records the requested position as a lock hint, the cursor stays in place under forced grab. This is how [KWin’s handler at its October 7, 2026 revision](https://github.com/KDE/kwin/blob/52626988ae5ba5a072970e8b9c863e49ca07cd55/src/wayland/pointerwarp_v1.cpp) handles a locked pointer. On hosts without the protocol, forced grab keeps upstream’s relative input and Gamescope draws the cursor. Building the patch requires `wayland-protocols` 1.45."
+summary = "With or without `--force-grab-cursor`, Gamescope asks the host to draw and move the cursor for the window holding the pointer lock. This requires a host that applies `wp_pointer_warp_v1` requests from the lock holder, as [patched Sway does](sway.md#pointer-warp-v1). If the host advertises the protocol but only records the requested position as a lock hint, the cursor stays in place under forced grab. This is how [KWin’s handler at its October 7, 2026 revision](https://github.com/KDE/kwin/blob/52626988ae5ba5a072970e8b9c863e49ca07cd55/src/wayland/pointerwarp_v1.cpp) handles a locked pointer. On hosts without the protocol, forced grab keeps upstream’s relative input and Gamescope draws the cursor. When you set `cursor_composite` to `2` for manual composition, Gamescope hides the host cursor to avoid drawing it twice. Building the patch requires `wayland-protocols` 1.45."
 source = "src/Backends/WaylandBackend.cpp"
 switches = { "--force-grab-cursor" = "This upstream option locks the pointer for the session. Gamescope lets the host draw its cursor when the host offers pointer warp and applies requests from the lock holder." }
 
