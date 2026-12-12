@@ -69,7 +69,7 @@ title = "Buffer synchronization and reuse"
 
 [group.direct-scanout-and-compositing]
 title = "Direct scanout and compositing"
-summary = "The GPU can render into some memory layouts that the display hardware cannot read directly. A buffer allocated in one of those layouts can prevent direct scanout. These patches tell games which layouts the host can scan out and check each layout’s size limit when Gamescope allocates its own scanout buffers."
+summary = "The GPU can render into some memory layouts that the display hardware cannot read directly. A buffer allocated in one of those layouts can prevent direct scanout. Gamescope tells games which layouts the host can scan out and checks each layout’s size limit when allocating its own scanout buffers. It also avoids sending unchanged plane settings to the host."
 
 [group.vulkan-compatibility]
 title = "Vulkan compatibility"
@@ -179,7 +179,15 @@ topic = true
 title = "Per-output pacing"
 group = "frame-pacing-and-scheduling"
 type = "fix"
-summary = "The compositor loop uses the new timing code on every backend, including DRM. Each nested Wayland output tracks its own refresh phase, repaint deadline and presentation feedback, so fixed-refresh and adaptive-sync outputs can run at different rates. Windows, menus, child surfaces and PipeWire capture follow the output that paints the content. Gamescope also follows the visible content plane’s color preference when a child covers the parent."
+summary = "All backends, including DRM, use the same timing logic. Each nested Wayland output tracks its own refresh phase, repaint deadline and presentation feedback. Windows, menus, child surfaces and PipeWire capture follow the output that paints them. Gamescope avoids scheduling a second wake for the output that owns the shared timer or for feedback it can process in the current pass. Under adaptive sync, [`--framerate-limit`](../features/adaptive-sync.md#check-the-frame-limit) honors requests even one FPS below the refresh rate. When a child covers its parent, the visible plane determines the output’s color preference."
+source = "commit"
+
+[patch.child-frame-callbacks]
+topic = true
+title = "Frame callbacks for unchanged child surfaces"
+group = "frame-pacing-and-scheduling"
+type = "fix"
+summary = "If a mapped, desynchronized leaf subsurface requests only a frame callback, Gamescope keeps the current image. It sends the callback when the output timer fires, the frame limiter allows a frame or a new image is ready. This keeps an idle VRR client from requesting callbacks in a tight loop and avoids extra repaints and PipeWire copies. Synchronized updates, damage, new buffers and presentation feedback still take the normal path."
 source = "commit"
 
 [patch.nested-feedback-content-plane]
@@ -247,6 +255,14 @@ summary = "On hosts supporting DRM synchronization objects, Gamescope supplies a
 source = "commit"
 switches = { "wayland_explicit_sync" = "Use host DRM synchronization objects when available. Enabled by default." }
 
+[patch.nested-composite-sync]
+topic = true
+title = "GPU readiness for composited frames"
+group = "buffer-synchronization-and-reuse"
+type = "change"
+summary = "With explicit synchronization, Gamescope can send a composited frame to the Wayland host while the GPU is still rendering it. The host waits for the frame’s acquire point before reading the image. Gamescope still waits for the draw to finish before releasing the game’s buffers. If explicit synchronization is unavailable, Gamescope waits before attaching the image."
+source = "commit"
+
 [patch.output-ring-gate]
 topic = true
 title = "Output buffer backpressure"
@@ -255,6 +271,14 @@ type = "fix"
 summary = "If the host still holds every composited output buffer, Gamescope skips rendering a new composited frame so it does not overwrite an image the host is still displaying."
 source = "src/output_ring.hpp"
 switches = { "wayland_output_ring_backpressure=0" = "Allow reuse when the host holds every output buffer." }
+
+[patch.nested-plane-updates]
+topic = true
+title = "Wayland plane updates"
+group = "direct-scanout-and-compositing"
+type = "change"
+summary = "Gamescope detaches a hidden plane once and skips further commits to that empty subsurface. A visible plane keeps its viewport, position, opaque region and scale until they change. Each new frame still carries its buffer, damage, synchronization and color information."
+source = "commit"
 
 [patch.nested-scanout-feedback]
 topic = true
@@ -341,6 +365,14 @@ group = "output-state"
 summary = "The input, capture, and display-timing threads read output dimensions, refresh rate, and HDR state atomically as those values change."
 source = "commit"
 
+[patch.refresh-image-reuse]
+topic = true
+title = "Output image reuse across refresh changes"
+group = "output-state"
+type = "change"
+summary = "When only the refresh rate changes, Gamescope updates the mode and repaints using the same output images. This avoids waiting for the GPU to idle and allocating a new pool. Changes to size, rotation or buffer count still rebuild the pool. Backends that use a swapchain keep their existing behavior."
+source = "commit"
+
 [patch.capture-acquire-wait]
 topic = true
 title = "Wait for child buffers before capture"
@@ -352,7 +384,7 @@ source = "src/rendervulkan.cpp"
 topic = true
 title = "Capture child updates under a static window"
 group = "pipewire-capture"
-summary = "A commit, map or unmap of a subsurface or popup in the focused window triggers a fresh PipeWire frame, even while the parent’s buffer stays the same."
+summary = "A change to a subsurface or popup in the focused window triggers a fresh PipeWire frame, even while the parent’s buffer stays the same. [Callback-only requests](#child-frame-callbacks) can reuse the current image."
 source = "src/steamcompmgr.cpp"
 
 [patch.pipewire-capture-pacing]
@@ -390,7 +422,7 @@ switches = { "gamescope_pipewire_device_local=1" = "Set the `pipewire_device_loc
 topic = true
 title = "Asynchronous capture"
 group = "pipewire-capture"
-summary = "The PipeWire worker publishes completed capture frames asynchronously so Gamescope can keep processing display events while the GPU finishes the copy."
+summary = "The PipeWire worker publishes completed frames while Gamescope continues processing display events. When the GPU driver supports timeline notifications, completion wakes the worker directly. Otherwise the worker checks every 2 ms while a copy is pending."
 source = "commit"
 
 [patch.pipewire-failed-buffers]
@@ -556,6 +588,22 @@ topic = true
 title = "Pointer confinement regions"
 group = "pointer-confinement"
 summary = "Pointer confinement ignores empty regions and clamps the pointer to a valid point when confinement starts or motion begins outside the region."
+source = "commit"
+
+[patch.host-pointer-confine]
+topic = true
+title = "Visible cursor confinement on Wayland"
+group = "pointer-confinement"
+type = "fix"
+summary = "When a game confines a visible cursor, Gamescope asks the Wayland host to keep it inside the Gamescope window. The host still moves the cursor with absolute input. The game can release it again in menus. This works without `--force-grab-cursor`."
+source = "commit"
+
+[patch.xwayland-constraint-client]
+topic = true
+title = "Pointer confinement with Xwayland overlays"
+group = "pointer-confinement"
+type = "fix"
+summary = "Xwayland can assign a game’s pointer confinement to a full-size overlay. If the focused X11 surface has no constraint of its own, Gamescope can apply a confinement from the same Xwayland instance using the focused window’s bounds. Pointer locks and native Wayland constraints still apply only to the named surface."
 source = "commit"
 
 [patch.host-cursor-forced-grab]

@@ -27,14 +27,17 @@ While variable refresh is active, Gamescope takes at most one queued FIFO frame 
 <a name="source-frame-present-timing"></a>**35.** [**Presentation timing for generated frames**](https://github.com/KogasaPls/gamescope/blob/93f11c9fb86a76782d188c37c1900b61e1fdf6d4/layer/gamescope_frame_generation.h) · *Feature*\
 A frame generator using the private handshake in the linked header can set a target for each interpolated frame relative to the last application frame. Gamescope forwards lsfg-vk’s present-info and present-query structures without changing the caller’s chain. If an unknown structure precedes metadata Gamescope must remove, the layer skips that structure and warns once. It preserves unknown structures after the last removal.
 
-<a name="nested-producer-targets"></a>**55.** [**Scheduled presentation on nested Wayland**](https://github.com/KogasaPls/gamescope/blob/efee5caba6a23144b297e118bec5643a5f6ed7ff/src/Utils/PresentTiming.h#L57) · *Fix*\
+<a name="nested-producer-targets"></a>**55.** [**Scheduled presentation on nested Wayland**](https://github.com/KogasaPls/gamescope/blob/e78bc7f79053415dce355d0736752a08b9f149f8/src/Utils/PresentTiming.h#L57) · *Fix*\
 Gamescope holds an image until the producer’s presentation target, even when the host refresh interval is unknown. Nearest-refresh mode allows up to half a known host interval of leeway. A deferred FIFO image keeps its place only while the window still has a latch available for that refresh. Requires patches [29](#adaptive-sync-fifo-cap), [30](#adaptive-sync-presentation-feedback), [45](#host-selection-sync) and [53](#nested-feedback-content-plane).
 
-<a name="nested-vrr-backpressure"></a>**58.** [**Adaptive-sync submission limit**](https://github.com/KogasaPls/gamescope/commit/e8757d87b3a27c99dd1182afe9ebfa1e8a4e9bc7) · *Fix*\
+<a name="nested-vrr-backpressure"></a>**58.** [**Adaptive-sync submission limit**](https://github.com/KogasaPls/gamescope/commit/9e91fc063435cebf6ad2fe3ca00a6197807ae9d4) · *Fix*\
 With adaptive sync, Gamescope holds a visible output while the host has not yet presented its latest frame, so a FIFO game image is not replaced during a short host stall. Mailbox games can still replace a ready image. An output the host is not showing, or one the host stops sampling for 100 ms, continues to submit so hidden windows keep making progress. Requires patch [57](#nested-host-frame-log).
 
-<a name="nested-connector-timing"></a>**59.** [**Per-output pacing**](https://github.com/KogasaPls/gamescope/commit/5c7f9401f6251bae4fb7104070315366d1ca76f4) · *Fix*\
-The compositor loop uses the new timing code on every backend, including DRM. Each nested Wayland output tracks its own refresh phase, repaint deadline and presentation feedback, so fixed-refresh and adaptive-sync outputs can run at different rates. Windows, menus, child surfaces and PipeWire capture follow the output that paints the content. Gamescope also follows the visible content plane’s color preference when a child covers the parent. Requires patches [49](#pipewire-async-capture), [51](#capture-tonemap) and [58](#nested-vrr-backpressure).
+<a name="nested-connector-timing"></a>**59.** [**Per-output pacing**](https://github.com/KogasaPls/gamescope/commit/062c7ca78522f1ba34105311eedd19fd7ae1ddf3) · *Fix*\
+All backends, including DRM, use the same timing logic. Each nested Wayland output tracks its own refresh phase, repaint deadline and presentation feedback. Windows, menus, child surfaces and PipeWire capture follow the output that paints them. Gamescope avoids scheduling a second wake for the output that owns the shared timer or for feedback it can process in the current pass. Under adaptive sync, [`--framerate-limit`](../features/adaptive-sync.md#check-the-frame-limit) honors requests even one FPS below the refresh rate. When a child covers its parent, the visible plane determines the output’s color preference. Requires patches [49](#pipewire-async-capture), [51](#capture-tonemap) and [58](#nested-vrr-backpressure).
+
+<a name="child-frame-callbacks"></a>**64.** [**Frame callbacks for unchanged child surfaces**](https://github.com/KogasaPls/gamescope/commit/3472e0a3ac50653d4a1098ad6c8905a1969c4047) · *Fix*\
+If a mapped, desynchronized leaf subsurface requests only a frame callback, Gamescope keeps the current image. It sends the callback when the output timer fires, the frame limiter allows a frame or a new image is ready. This keeps an idle VRR client from requesting callbacks in a tight loop and avoids extra repaints and PipeWire copies. Synchronized updates, damage, new buffers and presentation feedback still take the normal path. Requires patch [60](#nested-child-presentation).
 
 ### Presentation feedback
 
@@ -44,13 +47,13 @@ Destroying a plane cancels its outstanding Wayland presentation-feedback request
 <a name="adaptive-sync-presentation-feedback"></a>**30.** [**Guest presentation timestamps under VRR**](https://github.com/KogasaPls/gamescope/blob/bd1cbb0d4dc81540d3a373e68c82581f8b9459e6/src/steamcompmgr.cpp#L8558) · *Fix*\
 When a frame becomes ready between timer ticks under variable refresh, Gamescope gives the guest a current presentation estimate and reports a refresh interval of zero.
 
-<a name="nested-feedback-content-plane"></a>**53.** [**Content-plane feedback**](https://github.com/KogasaPls/gamescope/commit/7c9f241c9cbe614d0f995664d15d618feec5e7b1) · *Fix*\
+<a name="nested-feedback-content-plane"></a>**53.** [**Content-plane feedback**](https://github.com/KogasaPls/gamescope/commit/fe3737907bc738836bd1f5da78fbc41daf396be1) · *Fix*\
 Wayland presentation feedback tells Gamescope when the host displayed a frame or if it discarded the frame. Gamescope requests feedback on the surface carrying the game image so upscaled and letterboxed games receive timestamps and adaptive-sync reports even when the main surface carries only a black backdrop. Requires patch [44](#pointer-focus-churn).
 
-<a name="nested-host-frame-log"></a>**57.** [**Guest and host frame logging**](https://github.com/KogasaPls/gamescope/commit/ddb4d0767cd70fdaeb7000922ad74e24c75abe2d) · *Feature*\
+<a name="nested-host-frame-log"></a>**57.** [**Guest and host frame logging**](https://github.com/KogasaPls/gamescope/commit/69f757229a6f74320f6eb190839bb7267266d131) · *Feature*\
 Gamescope can log guest buffer commits and host presentations to separate CSV files. Match only nonzero frame IDs when measuring latency. Gamescope copies a guest ID into the host log only for a visible, single-layer submission with a nonzero base ID, a content buffer other than the black backdrop and a host presentation clock of `CLOCK_MONOTONIC`. An extra child or overlay layer can leave the ID at zero. Requires patches [55](#nested-producer-targets) and [56](#nested-host-syncobj).
 
-<a name="nested-child-presentation"></a>**60.** [**Child surface presentation feedback**](https://github.com/KogasaPls/gamescope/commit/dcc4a168681bbe16bdf486d9499bd92a0cf90811) · *Fix*\
+<a name="nested-child-presentation"></a>**60.** [**Child surface presentation feedback**](https://github.com/KogasaPls/gamescope/commit/d7f071d2a07914760d2d87f5f78bac66325f3c0b) · *Fix*\
 Gamescope repaints the root window when a child maps or unmaps. A child commit with a presentation target waits until it is due. Once an output submits visible pixels from that commit, Gamescope reports a predicted presentation time without waiting for host confirmation. A busy output retries, and a hidden SDL window waits until it returns. Feedback follows the commit even when synchronized updates reuse a buffer. A submitted timed window frame keeps its result if another frame replaces it before the next refresh. Requires patch [59](#nested-connector-timing).
 
 <a name="host-presentation-hints"></a>
@@ -75,12 +78,15 @@ Gamescope reuses the Wayland lock when a repaint takes or releases a client fram
 <a name="output-ring-gate"></a>**39.** [**Output buffer backpressure**](https://github.com/KogasaPls/gamescope/blob/fc8a4c6b588ccfff4087e5746058492f488b0192/src/output_ring.hpp) · *Fix*\
 If the host still holds every composited output buffer, Gamescope skips rendering a new composited frame so it does not overwrite an image the host is still displaying. Requires patches [1](#patch-tests), [14](#subsurface-scale), [37](#content-driven-hdr) and [38](#track-app-size).
 
-<a name="nested-host-syncobj"></a>**56.** [**Explicit host synchronization**](https://github.com/KogasaPls/gamescope/commit/5553e9e3136024a1cba59f14e0e2d202499995a1) · *Feature*\
+<a name="nested-host-syncobj"></a>**56.** [**Explicit host synchronization**](https://github.com/KogasaPls/gamescope/commit/c69e9048decdf0177acb26ef868f3d858e977efa) · *Feature*\
 On hosts supporting DRM synchronization objects, Gamescope supplies an acquire point for each frame and waits for the host’s release point before reusing the buffer. If sync setup needs a retry, the previous buffer keeps its viewport. The producer’s release point also waits for any asynchronous Vulkan reads of the child buffer. Requires patches [40](#keep-toplevel-mapped), [52](#nested-scanout-feedback), [53](#nested-feedback-content-plane) and [54](#host-cursor-forced-grab).
+
+<a name="nested-composite-sync"></a>**66.** [**GPU readiness for composited frames**](https://github.com/KogasaPls/gamescope/commit/2b1fc260f5245845c613ede3d4e48c92e9b2be4b) · *Change*\
+With explicit synchronization, Gamescope can send a composited frame to the Wayland host while the GPU is still rendering it. The host waits for the frame’s acquire point before reading the image. Gamescope still waits for the draw to finish before releasing the game’s buffers. If explicit synchronization is unavailable, Gamescope waits before attaching the image. Requires patch [63](#nested-plane-updates).
 
 ### Direct scanout and compositing
 
-The GPU can render into some memory layouts that the display hardware cannot read directly. A buffer allocated in one of those layouts can prevent direct scanout. These patches tell games which layouts the host can scan out and check each layout’s size limit when Gamescope allocates its own scanout buffers.
+The GPU can render into some memory layouts that the display hardware cannot read directly. A buffer allocated in one of those layouts can prevent direct scanout. Gamescope tells games which layouts the host can scan out and checks each layout’s size limit when allocating its own scanout buffers. It also avoids sending unchanged plane settings to the host.
 
 <a name="null-fb-present"></a>**13.** [**Framebuffer fallback**](https://github.com/KogasaPls/gamescope/commit/3cda5e99ec0d144e47d7cab078f166c9a6e016be) · *Fix*\
 Gamescope composites layers that lack a backend framebuffer and handles their textures safely when they reach the presentation path.
@@ -88,8 +94,11 @@ Gamescope composites layers that lack a backend framebuffer and handles their te
 <a name="modifier-max-extent"></a>**19.** [**Format modifier size checks**](https://github.com/KogasaPls/gamescope/blob/ac510622bda61c83e5c21d85b9723f823d4474c8/src/rendervulkan.cpp#L2311) · *Fix*\
 Before allocating a scanout buffer, Gamescope checks the Vulkan image size limit for each DRM format modifier and skips modifiers too small for the requested dimensions. Adapted from [njdom24's PR #2049](https://github.com/ValveSoftware/gamescope/pull/2049).
 
-<a name="nested-scanout-feedback"></a>**52.** [**Scanout format feedback**](https://github.com/KogasaPls/gamescope/blob/452ca8052450106afd40678c6adc8555e9237421/src/dmabuf_feedback_helpers.hpp) · *Fix*\
+<a name="nested-scanout-feedback"></a>**52.** [**Scanout format feedback**](https://github.com/KogasaPls/gamescope/blob/05914709c1329d621d90d7992e018fa8f226f8f8/src/dmabuf_feedback_helpers.hpp) · *Fix*\
 The client surface supplying a visible buffer, including a subsurface such as the Vulkan surface of Wine's Wayland driver, receives the host's per-surface scanout formats so it can allocate images eligible for direct scanout. A surface keeps the formats when Gamescope moves it to another host plane. Requires patches [1](#patch-tests), [4](#confine-region), [44](#pointer-focus-churn) and [50](#hdr-offer-from-host).
+
+<a name="nested-plane-updates"></a>**63.** [**Wayland plane updates**](https://github.com/KogasaPls/gamescope/commit/229d0286f6566343c5a44a2fa46784d4f9a5b0df) · *Change*\
+Gamescope detaches a hidden plane once and skips further commits to that empty subsurface. A visible plane keeps its viewport, position, opaque region and scale until they change. Each new frame still carries its buffer, damage, synchronization and color information. Requires patch [60](#nested-child-presentation).
 
 ### Vulkan compatibility
 
@@ -103,6 +112,9 @@ The Vulkan WSI layer registers and tears down queues created with flags so clien
 
 <a name="atomic-output-globals"></a>**12.** [**Atomic output state**](https://github.com/KogasaPls/gamescope/commit/627e129f648e527dfe7f6987c05523d457d96734) · *Fix*\
 The input, capture, and display-timing threads read output dimensions, refresh rate, and HDR state atomically as those values change. Requires patch [1](#patch-tests).
+
+<a name="refresh-image-reuse"></a>**65.** [**Output image reuse across refresh changes**](https://github.com/KogasaPls/gamescope/commit/25efc9c2875217027a590096e8951d48c0e95493) · *Change*\
+When only the refresh rate changes, Gamescope updates the mode and repaints using the same output images. This avoids waiting for the GPU to idle and allocating a new pool. Changes to size, rotation or buffer count still rebuild the pool. Backends that use a swapchain keep their existing behavior. Requires patches [39](#output-ring-gate) and [50](#hdr-offer-from-host).
 
 <a name="color-and-output"></a>
 <a name="color-and-capture"></a>
@@ -122,7 +134,7 @@ Gamescope checks the host's advertised color-management features individually so
 <a name="content-driven-hdr"></a>**37.** [**Content-driven HDR**](https://github.com/KogasaPls/gamescope/commit/6563178e41619f158dc333581ad5c3e22d011a1a) · *Feature*\
 The nested Wayland output follows the content’s HDR state. An HDR flag change requests a fresh frame on every backend. SDL recreates its Vulkan swapchain. Wayland, DRM, headless, and OpenVR reuse their output images.
 
-<a name="hdr-offer-from-host"></a>**50.** [**HDR10 for Vulkan and DXVK**](https://github.com/KogasaPls/gamescope/blob/b8fb9216ea53dea3fc57e8e5e4555b9dfcf787df/src/hdr_client_offer.hpp) · *Fix*\
+<a name="hdr-offer-from-host"></a>**50.** [**HDR10 for Vulkan and DXVK**](https://github.com/KogasaPls/gamescope/blob/8fe3b494c6afaffb37f95a39b6f27eb1478599c6/src/hdr_client_offer.hpp) · *Fix*\
 With `--hdr-enabled`, Gamescope offers HDR10 through its Xwayland Vulkan layer and sets `DXVK_HDR` for the launched application when the Wayland host’s color-management protocol accepts HDR10, even on an SDR output. On native Wayland surfaces, Vulkan clients see the formats the driver offers. Requires patches [1](#patch-tests), [7](#format32-long), [36](#color-manager-gate) and [37](#content-driven-hdr).
 
 <a name="recording-and-screenshots"></a>
@@ -150,7 +162,7 @@ Gamescope stops the PipeWire thread before tearing down the backend so a late fo
 PipeWire recordings and base-plane screenshots wait for the GPU work on each sampled subsurface or popup buffer to finish. If Gamescope cannot import a required wait, it skips that submission.
 
 <a name="pipewire-child-commits"></a>**33.** [**Capture child updates under a static window**](https://github.com/KogasaPls/gamescope/blob/bb00d223c9ab895b5c88546cc307f197ab95e87f/src/steamcompmgr.cpp) · *Fix*\
-A commit, map or unmap of a subsurface or popup in the focused window triggers a fresh PipeWire frame, even while the parent’s buffer stays the same. Requires patches [22](#pipewire-reconnect) and [32](#capture-acquire-wait).
+A change to a subsurface or popup in the focused window triggers a fresh PipeWire frame, even while the parent’s buffer stays the same. [Callback-only requests](#child-frame-callbacks) can reuse the current image. Requires patches [22](#pipewire-reconnect) and [32](#capture-acquire-wait).
 
 <a name="pipewire-capture-limits"></a>**47.** [**Capture size and rate limits**](https://github.com/KogasaPls/gamescope/commit/b9ca6cddaf9c447b0749295274a34d1d8e6dd559) · *Feature*\
 The `--pipewire-capture-size` and `--pipewire-capture-fps` options cap recording dimensions and cadence without changing the game’s display. A smaller capture still shows the full selected region. A recorder can negotiate a rate above the cap and still connect. The lowest of the display rate, the negotiated maximum and the configured cap limits the capture rate. Requires patches [17](#pipewire-capture-pacing), [23](#pipewire-failed-buffers), [24](#pipewire-shutdown) and [38](#track-app-size).
@@ -158,12 +170,12 @@ The `--pipewire-capture-size` and `--pipewire-capture-fps` options cap recording
 <a name="pipewire-device-local"></a>**48.** [**Device-local capture buffers**](https://github.com/KogasaPls/gamescope/blob/5f618ddd34c2cfd186cdbaf2d5a9d6a41e06ff1e/src/pipewire_device_local.hpp) · *Feature*\
 Direct PipeWire DMA-BUF capture can use GPU-local textures and fall back to host-visible memory if allocation fails. Upstream Gamescope accepts console variables in the environment as `gamescope_<convar>=<value>` and evaluates the value as Lua. Use `true` or `false` for boolean variables. Bare `yes` and `on` do not enable them. The `pipewire_device_local` variable also accepts numeric `1` and `0`. Requires patches [23](#pipewire-failed-buffers) and [47](#pipewire-capture-limits).
 
-<a name="pipewire-async-capture"></a>**49.** [**Asynchronous capture**](https://github.com/KogasaPls/gamescope/commit/4d798fade858cca782b82e18ec3b2bf5553dc9c8) · *Feature*\
-The PipeWire worker publishes completed capture frames asynchronously so Gamescope can keep processing display events while the GPU finishes the copy. Requires patch [47](#pipewire-capture-limits).
+<a name="pipewire-async-capture"></a>**49.** [**Asynchronous capture**](https://github.com/KogasaPls/gamescope/commit/fa6285bb6c800f941a298f57aa9c5cdf9c888e14) · *Feature*\
+The PipeWire worker publishes completed frames while Gamescope continues processing display events. When the GPU driver supports timeline notifications, completion wakes the worker directly. Otherwise the worker checks every 2 ms while a copy is pending. Requires patch [47](#pipewire-capture-limits).
 
 ### Capture tone mapping
 
-<a name="capture-tonemap"></a>**51.** [**HDR capture tone mapping**](https://github.com/KogasaPls/gamescope/commit/6456727450f51551d33f224bd2e565defbce8fa2) · *Feature*\
+<a name="capture-tonemap"></a>**51.** [**HDR capture tone mapping**](https://github.com/KogasaPls/gamescope/commit/ce5d194256e7040ce5e56e4df64b058e0bc60d92) · *Feature*\
 Console variables set the SDR white level in PipeWire recordings and screenshots of HDR content. An optional BT.2390 roll-off preserves bright detail that would otherwise clip. Requires patches [1](#patch-tests), [9](#fast-math-scope), [22](#pipewire-reconnect), [48](#pipewire-device-local) and [50](#hdr-offer-from-host).
 
 <a name="desktop-integration"></a>
@@ -244,8 +256,14 @@ At fractional scales, Gamescope scales the host cursor and hotspot together, reu
 <a name="confine-region"></a>**4.** [**Pointer confinement regions**](https://github.com/KogasaPls/gamescope/commit/30fa66f627e216c9ce1448e48ed6d17bee51d900) · *Fix*\
 Pointer confinement ignores empty regions and clamps the pointer to a valid point when confinement starts or motion begins outside the region. Requires patch [1](#patch-tests).
 
-<a name="host-cursor-forced-grab"></a>**54.** [**Host-drawn cursor under pointer lock**](https://github.com/KogasaPls/gamescope/blob/d2f46ae7df72244ab6eaed5f466a0125f8d073bc/src/Backends/WaylandBackend.cpp) · *Change*\
+<a name="host-cursor-forced-grab"></a>**54.** [**Host-drawn cursor under pointer lock**](https://github.com/KogasaPls/gamescope/blob/471751c3ff867f68fcc58982e4ea0502c0cb2c9c/src/Backends/WaylandBackend.cpp) · *Change*\
 With or without `--force-grab-cursor`, Gamescope asks the host to draw and move the cursor for the window holding the pointer lock. This requires a host that applies `wp_pointer_warp_v1` requests from the lock holder, as [patched Sway does](sway.md#pointer-warp-v1). If the host advertises the protocol but only records the requested position as a lock hint, the cursor stays in place under forced grab. This is how [KWin’s handler at its October 7, 2026 revision](https://github.com/KDE/kwin/blob/52626988ae5ba5a072970e8b9c863e49ca07cd55/src/wayland/pointerwarp_v1.cpp) handles a locked pointer. On hosts without the protocol, forced grab keeps upstream’s relative input and Gamescope draws the cursor. When you set `cursor_composite` to `2` for manual composition, Gamescope hides the host cursor to avoid drawing it twice. Building the patch requires `wayland-protocols` 1.45. Requires patches [1](#patch-tests), [4](#confine-region), [34](#adaptive-sync-launch-tag), [38](#track-app-size) and [46](#host-xtest-mouse).
+
+<a name="host-pointer-confine"></a>**61.** [**Visible cursor confinement on Wayland**](https://github.com/KogasaPls/gamescope/commit/c03b0b4166ba5ce77ccd43997aff6749a880a2e9) · *Fix*\
+When a game confines a visible cursor, Gamescope asks the Wayland host to keep it inside the Gamescope window. The host still moves the cursor with absolute input. The game can release it again in menus. This works without `--force-grab-cursor`. Requires patches [1](#patch-tests), [54](#host-cursor-forced-grab) and [59](#nested-connector-timing).
+
+<a name="xwayland-constraint-client"></a>**62.** [**Pointer confinement with Xwayland overlays**](https://github.com/KogasaPls/gamescope/commit/dad5724339ce4bef492da0e57679b7c434fad272) · *Fix*\
+Xwayland can assign a game’s pointer confinement to a full-size overlay. If the focused X11 surface has no constraint of its own, Gamescope can apply a confinement from the same Xwayland instance using the focused window’s bounds. Pointer locks and native Wayland constraints still apply only to the named surface. Requires patches [1](#patch-tests), [3](#held-button-focus) and [4](#confine-region).
 
 <a name="host-clipboard-and-automation"></a>
 ### Clipboard sharing
@@ -319,5 +337,5 @@ Each “Requires” list names direct patch prerequisites. A patch can depend on
 To use a single change, look for its standalone topic branch under `topic/` in the [fork's branch list](https://github.com/KogasaPls/gamescope/branches). It includes the change's prerequisites from this repository and may start from an earlier upstream revision.
 
 - [Full patch series](https://github.com/KogasaPls/gamescope/tree/patched/full-stack)
-- [Cataloged revision](https://github.com/KogasaPls/gamescope/tree/dcc4a168681bbe16bdf486d9499bd92a0cf90811)
+- [Cataloged revision](https://github.com/KogasaPls/gamescope/tree/2b1fc260f5245845c613ede3d4e48c92e9b2be4b)
 - [Upstream base](https://github.com/ValveSoftware/gamescope/commit/9de20ffeb2c71f99169ccec4e3d831582af94aa6)
