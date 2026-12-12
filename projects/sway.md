@@ -56,31 +56,31 @@ Computes keyboard exclusivity directly from the focused layer. Rearranging anoth
 <a name="no-constraint-hint-warp"></a>**7.** [**Pointer-constraint warp suppression**](https://github.com/KogasaPls/sway/commit/4159ef6bd9e2a9e5434751dd9dd92985f5331ef2) · *Change*\
 With `mouse_warping none`, Sway ignores a client’s suggested cursor position when releasing a pointer constraint. The default `mouse_warping output` keeps upstream behavior. Constraint hints have no separate setting.
 
-<a name="pointer-warp-v1"></a>**16.** [**Client pointer warps**](https://github.com/KogasaPls/sway/commit/1228c5ceda67c4d65a9cc0047ec7fa39e6237c44) · *Feature*\
+<a name="pointer-warp-v1"></a>**16.** [**Client pointer warps**](https://github.com/KogasaPls/sway/commit/caa4e5f0552a94de5560e1b64ce2e7ed4abbed2e) · *Feature*\
 Implements `wp_pointer_warp_v1`. The client holding the active pointer lock can warp the pointer even under `mouse_warping none`. Without that lock, a warp requires `mouse_warping output` or `mouse_warping container`. Every warp needs pointer focus, a valid serial issued to the client, and an uncovered destination on its surface inside any active confinement region. During a drag, Sway checks the target against the current surface position. This raises Sway’s `wayland-protocols` build requirement to 1.45. Requires patch [7](#no-constraint-hint-warp).
 
 ## Adaptive sync
 
-<a name="vrr-cursor-pacing"></a>**11.** [**VRR cursor pacing**](https://github.com/KogasaPls/sway/commit/c440a17d770b23a976670f4d8308eded662ab7f2) · *Fix*\
-While adaptive sync is active on an output, Sway can defer a hardware-cursor-only refresh for up to 1/30 s after the last content frame. This fixed interval lets the next game frame carry the cursor update and reduces extra refreshes that can cause brightness swings. Requires [the wlroots scene-content query](wlroots.md#scene-content-changes).
+<a name="vrr-cursor-pacing"></a>**11.** [**VRR cursor pacing**](https://github.com/KogasaPls/sway/commit/b0e56186aae0d4c327285d5b3fa6dd47f7ab43a7) · *Fix*\
+Under adaptive sync, Sway can defer a hardware cursor update until the next content frame or 1/30 s after the last one. This reduces extra refreshes that can cause brightness swings. On an idle output, Sway sets the repaint timer for that deadline to avoid checking the scene every refresh. A frame callback request can bring the timer forward, and new content can repaint immediately. Requires [the wlroots scene-content query](wlroots.md#scene-content-changes).
 
-<a name="adaptive-sync-auto"></a>**12.** [**Automatic output policy**](https://github.com/KogasaPls/sway/commit/7dcb4ebe7bbca096395d8a08abe7fbd9c00c7c1d) · *Feature*\
+<a name="adaptive-sync-auto"></a>**12.** [**Automatic output policy**](https://github.com/KogasaPls/sway/commit/13db90c945420e099951bf9fc367c5ff8c573d2e) · *Feature*\
 Adds `adaptive_sync auto` so Sway switches a capable display to variable refresh for a fullscreen window and returns the desktop to fixed refresh. A global fullscreen change takes effect when Sway arranges the new scene. A configuration test such as `wlr-randr --dryrun` succeeds if the configuration would apply with adaptive sync turned off as a fallback. Requires patch [11](#vrr-cursor-pacing).
 
-<a name="adaptive-sync-opt-in"></a>**13.** [**Per-window VRR permission**](https://github.com/KogasaPls/sway/commit/9a545f1b2769aff342cc649013bd5c1f696b3d39) · *Feature*\
+<a name="adaptive-sync-opt-in"></a>**13.** [**Per-window VRR permission**](https://github.com/KogasaPls/sway/commit/0aec34b552fcf567f98094892b0c17215dabc821) · *Feature*\
 Narrows `adaptive_sync auto` to permitted fullscreen windows on the active workspace while the session is unlocked. Grant permission with `allow_adaptive_sync yes`, revoke it with `no` or flip it with `toggle`. Permission follows the window between outputs and expires when it unmaps. See [Per-launch adaptive sync](../features/adaptive-sync.md) for matching Gamescope’s launch tag. Requires patch [12](#adaptive-sync-auto).
 
 ## Fullscreen rendering
 
-<a name="fullscreen-transaction-damage"></a>**14.** [**Fullscreen transaction damage**](https://github.com/KogasaPls/sway/commit/0d95645e8cb48d5d41a9e04db90f22f64387693c) · *Fix*\
+<a name="fullscreen-transaction-damage"></a>**14.** [**Fullscreen transaction damage**](https://github.com/KogasaPls/sway/commit/708d9d8cd0045e9c182eb3d60a753116f348196e) · *Fix*\
 Keeps the visible fullscreen subtree on its layer while Sway arranges hidden containers, so an unrelated transaction can leave an unchanged fullscreen frame on screen.
 
-<a name="fullscreen-output-scale"></a>**15.** [**Fullscreen output scale**](https://github.com/KogasaPls/sway/commit/f700abd2a4a2a2204f2528d53668b947220aba25) · *Fix*\
+<a name="fullscreen-output-scale"></a>**15.** [**Fullscreen output scale**](https://github.com/KogasaPls/sway/commit/01d0863f3b33c5280007bcb781eba5cc390965f0) · *Fix*\
 Sends the workspace output’s preferred scale to the fullscreen window even when an opaque child surface covers it, so the client can choose the right buffer scale.
 
 ## Build and tests
 
-<a name="meson-tests"></a>**17.** [**Policy and headless session tests in Meson**](https://github.com/KogasaPls/sway/commit/0c5301efdf3a2d53101ae113153206e94cd4a321) · *Change*\
+<a name="meson-tests"></a>**17.** [**Policy and headless session tests in Meson**](https://github.com/KogasaPls/sway/commit/9cfe21ba53e743077e80c6a92d973883111f99e8) · *Change*\
 Runs the adaptive-sync policy test without starting a compositor. The policy test and fullscreen-damage logger use the wlroots dependency selected when Meson configured Sway. `meson test` also runs two headless session tests for adaptive sync and fullscreen damage, skipping each when its prerequisites are missing. Requires patches [13](#adaptive-sync-opt-in) and [14](#fullscreen-transaction-damage).
 
 ## Reference
@@ -96,5 +96,5 @@ Each “Requires” list names direct patch prerequisites. A patch can depend on
 To use a single change, look for its standalone topic branch under `topic/` in the [fork's branch list](https://github.com/KogasaPls/sway/branches). It includes the change's prerequisites from this repository and may start from an earlier upstream revision.
 
 - [Full patch series](https://github.com/KogasaPls/sway/tree/patched/full-stack)
-- [Cataloged revision](https://github.com/KogasaPls/sway/tree/0c5301efdf3a2d53101ae113153206e94cd4a321)
+- [Cataloged revision](https://github.com/KogasaPls/sway/tree/9cfe21ba53e743077e80c6a92d973883111f99e8)
 - [Upstream base](https://github.com/swaywm/sway/commit/a4e186d85f7205fe8033624aeeb5e640651c051d)

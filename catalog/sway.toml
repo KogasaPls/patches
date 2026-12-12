@@ -162,7 +162,7 @@ topic = true
 group = "adaptive-sync"
 type = "fix"
 title = "VRR cursor pacing"
-summary = "While adaptive sync is active on an output, Sway can defer a hardware-cursor-only refresh for up to 1/30 s after the last content frame. This fixed interval lets the next game frame carry the cursor update and reduces extra refreshes that can cause brightness swings."
+summary = "Under adaptive sync, Sway can defer a hardware cursor update until the next content frame or 1/30 s after the last one. This reduces extra refreshes that can cause brightness swings. On an idle output, Sway sets the repaint timer for that deadline to avoid checking the scene every refresh. A frame callback request can bring the timer forward, and new content can repaint immediately."
 requires-project = ["[the wlroots scene-content query](wlroots.md#scene-content-changes)"]
 topic = true
 

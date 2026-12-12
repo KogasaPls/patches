@@ -1,6 +1,6 @@
 {
   "base": "a4e186d85f7205fe8033624aeeb5e640651c051d",
-  "tip": "0c5301efdf3a2d53101ae113153206e94cd4a321",
+  "tip": "9cfe21ba53e743077e80c6a92d973883111f99e8",
   "patches": [
     {
       "name": "normalize-split-wrappers",
@@ -65,38 +65,38 @@
     },
     {
       "name": "vrr-cursor-pacing",
-      "commit": "c440a17d770b23a976670f4d8308eded662ab7f2",
-      "topic": "c4480363d9dfaf38a5b90782a998b696131673d0"
+      "commit": "b0e56186aae0d4c327285d5b3fa6dd47f7ab43a7",
+      "topic": "7092d39d1222cc7202dc72cdb660669919a8718b"
     },
     {
       "name": "adaptive-sync-auto",
-      "commit": "7dcb4ebe7bbca096395d8a08abe7fbd9c00c7c1d",
+      "commit": "13db90c945420e099951bf9fc367c5ff8c573d2e",
       "depends": [
         "vrr-cursor-pacing"
       ],
-      "topic": "a9a46a7cf8d926fbd8d617e2340429ba3e2572b5"
+      "topic": "93efeead9a256265b34503a61a04c2ae19928b62"
     },
     {
       "name": "adaptive-sync-opt-in",
-      "commit": "9a545f1b2769aff342cc649013bd5c1f696b3d39",
+      "commit": "0aec34b552fcf567f98094892b0c17215dabc821",
       "depends": [
         "adaptive-sync-auto"
       ],
-      "topic": "724cb73e474e2c5632d8ff1b2939b803a8dc12ad"
+      "topic": "c763e230b4e122c2d46b235559b44242ad5892a9"
     },
     {
       "name": "fullscreen-transaction-damage",
-      "commit": "0d95645e8cb48d5d41a9e04db90f22f64387693c",
+      "commit": "708d9d8cd0045e9c182eb3d60a753116f348196e",
       "topic": "d23007980f1709e601cd10e1b389c3840e8cb217"
     },
     {
       "name": "fullscreen-output-scale",
-      "commit": "f700abd2a4a2a2204f2528d53668b947220aba25",
+      "commit": "01d0863f3b33c5280007bcb781eba5cc390965f0",
       "topic": "8e8ea28ea7041e1c1e13f0519006d6877022ce14"
     },
     {
       "name": "pointer-warp-v1",
-      "commit": "1228c5ceda67c4d65a9cc0047ec7fa39e6237c44",
+      "commit": "caa4e5f0552a94de5560e1b64ce2e7ed4abbed2e",
       "depends": [
         "no-constraint-hint-warp"
       ],
@@ -104,12 +104,12 @@
     },
     {
       "name": "meson-tests",
-      "commit": "0c5301efdf3a2d53101ae113153206e94cd4a321",
+      "commit": "9cfe21ba53e743077e80c6a92d973883111f99e8",
       "depends": [
         "adaptive-sync-opt-in",
         "fullscreen-transaction-damage"
       ],
-      "topic": "71d465e53602d0bf1919c1e69c9c184cc4d53d68"
+      "topic": "b8d7809a9f9a34c8a6f10be958d16ade1ea5aa5b"
     }
   ]
 }
