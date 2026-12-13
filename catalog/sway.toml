@@ -12,8 +12,8 @@ groups = ["splits-and-tiling", "moves-and-swaps"]
 
 [section.focus-and-input]
 title = "Focus and input"
-description = "Keyboard focus for Wayland layers and Xwayland windows, and pointer constraints."
-groups = ["keyboard-focus", "pointer-constraints"]
+description = "Keyboard focus for Wayland layers and Xwayland windows, pointer constraints, and key-release events for bindings."
+groups = ["keyboard-focus", "pointer-constraints", "key-bindings"]
 
 [section.adaptive-sync]
 title = "Adaptive sync"
@@ -49,6 +49,9 @@ title = "Keyboard focus"
 
 [group.pointer-constraints]
 title = "Pointer constraints"
+
+[group.key-bindings]
+title = "Key bindings"
 
 [group.adaptive-sync]
 title = "Adaptive sync"
@@ -142,6 +145,13 @@ group = "pointer-constraints"
 type = "feature"
 title = "Client pointer warps"
 summary = "Implements `wp_pointer_warp_v1`. The client holding the active pointer lock can warp the pointer even under `mouse_warping none`. Without that lock, a warp requires `mouse_warping output` or `mouse_warping container`. Every warp needs pointer focus, a valid serial issued to the client, and an uncovered destination on its surface inside any active confinement region. During a drag, Sway checks the target against the current surface position. This raises Sway’s `wayland-protocols` build requirement to 1.45."
+topic = true
+
+[patch.notify-release]
+group = "key-bindings"
+type = "feature"
+title = "Key-release notifications"
+summary = "Adds `--notify-release` to `bindsym` and `bindcode` for a press binding with one keyboard key. The command runs once on press. Subscribers to binding events over IPC then receive a `release` event when that key is released, even if other keys, modifiers, focus, lock state or the binding mode change first. Removing the keyboard or the binding also ends the press. A shortcut portal can use one such binding for a hold-to-talk action."
 topic = true
 
 [patch.adaptive-sync-auto]

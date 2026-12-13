@@ -1,115 +1,120 @@
 {
-  "base": "a4e186d85f7205fe8033624aeeb5e640651c051d",
-  "tip": "9cfe21ba53e743077e80c6a92d973883111f99e8",
+  "base": "80c60d57d48a7e33f2cf4607c92d14dfe9e967a3",
+  "tip": "aea7459d2cbeba03475bd36c075b32a27e391df4",
   "patches": [
     {
       "name": "normalize-split-wrappers",
-      "commit": "c64911b1af13435d727020ae64bdfd0fb9f3b6d3",
-      "topic": "51467b640636b0b953b2cb0b5b53411f20b8dd03"
+      "commit": "0ca99b63e19461ce3e25d252f49797a1c68f3fc3",
+      "topic": "72ed24cffc44ac5a99af6de3da3f93bb4cbd41fb"
     },
     {
       "name": "long-side-autotiling",
-      "commit": "90b5744594e8f38e0686472b0d5a9ef24a0cec68",
+      "commit": "a0ffcbc071f48928561f86f1bdeae5bda7ba9c9e",
       "depends": [
         "normalize-split-wrappers"
       ],
-      "topic": "4bee928613a23b565ebdf6b95ecc6d1d190ade7f"
+      "topic": "6605f8a7156539833af59b757624955d4dfa4fcd"
     },
     {
       "name": "fullscreen-split-move-crash",
-      "commit": "aa96e04df5e45dd3c17471aeaad1c29c54fa1924",
+      "commit": "f8c17cff3bcf129762cf84de1be6af8bd99ab3ac",
       "depends": [
         "normalize-split-wrappers"
       ],
-      "topic": "0319f53347088bdfdc26e6bae77d557345d0adfb"
+      "topic": "a4e09de2f24827da54a3678a6ba256f0b1b335e8"
     },
     {
       "name": "floater-content-coords",
-      "commit": "edbc4ad04e6c8b71aae6d5ead49053cb667b9eb4",
-      "topic": "17b78bc3c85e7339d45c3f3450be629764565a32"
+      "commit": "a493dd29139b5ef658f8dc50f7b6b4ddea20d470",
+      "topic": "1276d0b438494b27c0de9905ed6394f6311d0cd7"
     },
     {
       "name": "swap-scratchpad-child-crash",
-      "commit": "638c6e93fab402b2e13b45dc3587d94ad236eeb4",
-      "topic": "49a37087c1df3b8f0a7b8183cee00c6d9c02b6dd"
+      "commit": "9a2adbce538d3ffc14fa4ac02a87411e460721a5",
+      "topic": "861de296c6e0ab37bb8813c458b558a3e8ac6125"
     },
     {
       "name": "xwayland-or-focus-gate",
-      "commit": "9a5fcc2651ecc613dd4524b7f7acd100f4419a4e",
-      "topic": "77d47d4b67155b4aadd46c94c7e2199438441395"
+      "commit": "b78e67aafedbc991de2a000625816c5d50422ab6",
+      "topic": "4d09285443fc3a3e643a3b2e2aa8de44a4fe7705"
     },
     {
       "name": "no-constraint-hint-warp",
-      "commit": "4159ef6bd9e2a9e5434751dd9dd92985f5331ef2",
-      "topic": "3e0db04250305b5ebcaea462646bca82501ddf1f"
+      "commit": "45f9ad76f950e58b9f02e5328aae368022aeed07",
+      "topic": "643516c7f7cf9e9b37c31bdc2a3e172105f64c31"
     },
     {
       "name": "exclusive-layer-refocus",
-      "commit": "7f7fd606a3f2902cb2554b4b395ef834ad0403a4",
-      "topic": "4823dc9a30e720c914c0ff27d18b2e8a88d7ad70"
+      "commit": "ca3f12aed300b74bcc65fb44bc90487f1bb75d2a",
+      "topic": "c65abbb4d5befa2168930cf372a18a3be94ad2ae"
     },
     {
       "name": "layer-focus-transfer-guard",
-      "commit": "e732597b77b369f9abf1299dfd53e884c2ecfb38",
-      "topic": "a248fe63047b6fa1b8b4ec6754fd1f7b1e34bf6f"
+      "commit": "c8f05089f7d83c4ad5e56ade3d0af0792a43aa24",
+      "topic": "d060e15e51262613bcd3633fc28d59a1776589b6"
     },
     {
       "name": "exclusive-layer-derived",
-      "commit": "a83191d13c109eb38e838aa8a286cab7674dd884",
+      "commit": "8130ad63b4f7237bf4bdf9f8c4ec5ddabb3f405b",
       "depends": [
         "xwayland-or-focus-gate",
         "exclusive-layer-refocus",
         "layer-focus-transfer-guard"
       ],
-      "topic": "db89f7e6cd2e4601fb2e12dd8edc087e3ae542d3"
+      "topic": "fae35b6efb7411ca3a96c10ce35cba1ba892a4fa"
     },
     {
       "name": "vrr-cursor-pacing",
-      "commit": "b0e56186aae0d4c327285d5b3fa6dd47f7ab43a7",
-      "topic": "7092d39d1222cc7202dc72cdb660669919a8718b"
+      "commit": "bc7902975014cc135ca65847c101d098fb8186f1",
+      "topic": "27def35ef754ebcbb6eaef95cf53e284b41d0f6e"
     },
     {
       "name": "adaptive-sync-auto",
-      "commit": "13db90c945420e099951bf9fc367c5ff8c573d2e",
+      "commit": "0fefe32b8be5b91215cd05c630bd9d62ed35d138",
       "depends": [
         "vrr-cursor-pacing"
       ],
-      "topic": "93efeead9a256265b34503a61a04c2ae19928b62"
+      "topic": "4629ddbbbd453e363d5f34c9e1d08bee30bffbe1"
     },
     {
       "name": "adaptive-sync-opt-in",
-      "commit": "0aec34b552fcf567f98094892b0c17215dabc821",
+      "commit": "59051141a82c132cd735115915b29513903c13de",
       "depends": [
         "adaptive-sync-auto"
       ],
-      "topic": "c763e230b4e122c2d46b235559b44242ad5892a9"
+      "topic": "1655861c838e9a03dc550c9a64a1360833553e6a"
     },
     {
       "name": "fullscreen-transaction-damage",
-      "commit": "708d9d8cd0045e9c182eb3d60a753116f348196e",
-      "topic": "d23007980f1709e601cd10e1b389c3840e8cb217"
+      "commit": "5fec492ff4eda37ee36879598d709c20413a9b46",
+      "topic": "47f25150b766ee2b342b41bf2230178dee512618"
     },
     {
       "name": "fullscreen-output-scale",
-      "commit": "01d0863f3b33c5280007bcb781eba5cc390965f0",
-      "topic": "8e8ea28ea7041e1c1e13f0519006d6877022ce14"
+      "commit": "c6ea1a6e26d6d0a00088f1caeb69315a7bd10d05",
+      "topic": "817fb16770f88a718652cda223b4faf6551ea1a5"
     },
     {
       "name": "pointer-warp-v1",
-      "commit": "caa4e5f0552a94de5560e1b64ce2e7ed4abbed2e",
+      "commit": "edeff2dbb3bdc8c48b1396dfe15b6d01fe385db3",
       "depends": [
         "no-constraint-hint-warp"
       ],
-      "topic": "b1e50f6ba4fed465c2c4ff6e1559f72596d20d76"
+      "topic": "4fe7018c5a1b9601305cca3ad82b9729666bd923"
     },
     {
       "name": "meson-tests",
-      "commit": "9cfe21ba53e743077e80c6a92d973883111f99e8",
+      "commit": "bbeeabfe523c8ae2aa1f597f5fa6e944f7fe5650",
       "depends": [
         "adaptive-sync-opt-in",
         "fullscreen-transaction-damage"
       ],
-      "topic": "b8d7809a9f9a34c8a6f10be958d16ade1ea5aa5b"
+      "topic": "b4fa59ba04daa71671db797e46c71440de69f49f"
+    },
+    {
+      "name": "notify-release",
+      "commit": "aea7459d2cbeba03475bd36c075b32a27e391df4",
+      "topic": "b9837c54d69482c80e7f3a93c02f9d5b025f31f8"
     }
   ]
 }
