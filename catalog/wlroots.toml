@@ -16,6 +16,11 @@ title = "Output updates"
 description = "Scene damage, HDR output notifications, and hardware cursors."
 groups = ["scene-damage", "output-color", "hardware-cursors"]
 
+[section.client-compatibility]
+title = "Client compatibility"
+description = "Keeping a client connected after a protocol misuse."
+groups = ["client-compatibility"]
+
 [group.buffer-synchronization]
 title = "Buffer synchronization"
 summary = "In upstream wlroots, one window’s unfinished GPU work can hold up redraws even on other monitors. These patches move the readiness check to that window’s update. The desktop can repaint with the window’s previous frame while the application is still drawing, and a finished frame can join the repaint without an extra wait for the compositor’s own previous draw."
@@ -32,6 +37,9 @@ title = "Output color"
 
 [group.hardware-cursors]
 title = "Hardware cursors"
+
+[group.client-compatibility]
+title = "Client compatibility"
 
 [patch.explicit-buffer-acquires]
 title = "Explicit acquire deferral"
@@ -100,6 +108,12 @@ title = "Disabled cursor-plane omission"
 group = "hardware-cursors"
 type = "fix"
 summary = "Leaves an already-disabled DRM cursor plane out of non-modeset atomic commits while the cursor stays hidden, avoiding `-EBUSY` flip failures under adaptive sync on `amdgpu`."
+
+[patch.xdg-foreign-dead-handle]
+title = "Non-toplevel surface export"
+group = "client-compatibility"
+type = "change"
+summary = "Answers an `xdg-foreign` export of a surface that is not an `xdg_toplevel`, such as a layer surface, with a handle that names nothing. Upstream follows the protocol and disconnects the client with a fatal error, which closes an application that exports an overlay surface as the parent window of a portal request. The client stays connected, and importing the handle reports `destroyed` at once. Passing a child that is not a toplevel to `set_parent_of` remains an error."
 
 [retired.monotonic-nanoseconds]
 summary = "Read the monotonic clock in nanoseconds for `commit-timing-v1`. Imported from [Sergio Gómez’s wlroots merge request !4617](https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4617) without changes. The helper retired with the timer because no client in the stack set a commit timestamp. The series is on [`archive/commit-timing-pacing`](https://github.com/KogasaPls/wlroots/tree/archive/commit-timing-pacing)."

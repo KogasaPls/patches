@@ -63,6 +63,11 @@ Leaves an already-disabled DRM cursor plane out of non-modeset atomic commits wh
 <a name="prescaled-cursor-buffer"></a>**9.** [**Pre-scaled cursor dimensions**](https://github.com/KogasaPls/wlroots/commit/0930f05a813e77af5cfb37d30a1c424834423745) · *Fix*\
 At fractional scale, keeps a full cursor buffer at its pixel size when both viewport dimensions match the nearest logical sizes. At 1.5×, a 64×64-pixel cursor with a 43×43 logical viewport then fits a 64×64 hardware cursor plane. A cropped source or a different requested size keeps its viewport scaling.
 
+## Client compatibility
+
+<a name="xdg-foreign-dead-handle"></a>**11.** [**Non-toplevel surface export**](https://github.com/KogasaPls/wlroots/commit/96974fe2ed84d27a457c013ab878a3d4df43ae8b) · *Change*\
+Answers an `xdg-foreign` export of a surface that is not an `xdg_toplevel`, such as a layer surface, with a handle that names nothing. Upstream follows the protocol and disconnects the client with a fatal error, which closes an application that exports an overlay surface as the parent window of a portal request. The client stays connected, and importing the handle reports `destroyed` at once. Passing a child that is not a toplevel to `set_parent_of` remains an error.
+
 ## Reference
 
 ### Runtime switches
@@ -84,5 +89,5 @@ At fractional scale, keeps a full cursor buffer at its pixel size when both view
 Each “Requires” list names direct patch prerequisites. A patch can depend on another patch’s code or need its edits to apply the diff cleanly. Apply a patch with its listed prerequisites and their prerequisites.
 
 - [Full patch series](https://github.com/KogasaPls/wlroots/tree/patched/full-stack)
-- [Cataloged revision](https://github.com/KogasaPls/wlroots/tree/a0336ecf51900acf0d0c7aec6e5b9ec141298479)
+- [Cataloged revision](https://github.com/KogasaPls/wlroots/tree/96974fe2ed84d27a457c013ab878a3d4df43ae8b)
 - [Upstream base](https://gitlab.freedesktop.org/wlroots/wlroots/-/commit/e80d121ff070bd7337efc02ddbd138a989b71ab8)

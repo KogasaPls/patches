@@ -1,6 +1,6 @@
 {
   "base": "e80d121ff070bd7337efc02ddbd138a989b71ab8",
-  "tip": "a0336ecf51900acf0d0c7aec6e5b9ec141298479",
+  "tip": "96974fe2ed84d27a457c013ab878a3d4df43ae8b",
   "patches": [
     {
       "name": "environment-flag-defaults",
@@ -57,6 +57,10 @@
       "depends": [
         "output-image-description"
       ]
+    },
+    {
+      "name": "xdg-foreign-dead-handle",
+      "commit": "96974fe2ed84d27a457c013ab878a3d4df43ae8b"
     }
   ]
 }
