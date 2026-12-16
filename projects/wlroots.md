@@ -15,13 +15,13 @@ To apply the full stack, follow the patch numbers across sections.
 
 In upstream wlroots, one window’s unfinished GPU work can hold up redraws even on other monitors. These patches move the readiness check to that window’s update. The desktop can repaint with the window’s previous frame while the application is still drawing, and a finished frame can join the repaint without an extra wait for the compositor’s own previous draw.
 
-<a name="environment-flag-defaults"></a>**1.** [**Default-enabled environment flags**](https://github.com/KogasaPls/wlroots/commit/1812523ec520114babcbbb597f943dae4ca8670f) · *Change*\
+<a name="environment-flag-defaults"></a>**1.** [**Default-enabled environment flags**](https://github.com/KogasaPls/wlroots/commit/c6f7f8cc6ba79569ad18cb425228b94b5efbbf6c) · *Change*\
 Allows internal boolean environment helpers to specify a caller-chosen default when a variable is unset or unrecognized, which fence deferral uses to default on.
 
-<a name="committed-sync-points"></a>**2.** [**Committed sync-point retention**](https://github.com/KogasaPls/wlroots/commit/92d4461b4e3b1567e1c15652eca68ef6b312fcb2) · *Fix*\
+<a name="committed-sync-points"></a>**2.** [**Committed sync-point retention**](https://github.com/KogasaPls/wlroots/commit/2b56896848c3eb1b5cc11a358d6de99e17591faf) · *Fix*\
 Keeps committed acquire and release points attached to queued buffers even if the client destroys or recreates its per-surface `linux-drm-syncobj-v1` object.
 
-<a name="explicit-buffer-acquires"></a>**3.** [**Explicit acquire deferral**](https://github.com/KogasaPls/wlroots/commit/cf40f98e038d45b0a95566635827d0e27b5b87b2) · *Change*
+<a name="explicit-buffer-acquires"></a>**3.** [**Explicit acquire deferral**](https://github.com/KogasaPls/wlroots/commit/b6a75e93012bdad30afd5d0cd6dcb366583c54f5) · *Change*
 
 By default, wlroots waits for an explicit acquire fence to signal before applying a surface update. Upstream waits only until the fence exists. Set `WLR_COMMIT_FENCE_DEFERRAL=0` at compositor startup to restore upstream scheduling.
 
@@ -33,10 +33,10 @@ Under pressure, wlroots can discard a superseded attachment and mark the update 
 
 Requires patches [1](#environment-flag-defaults) and [2](#committed-sync-points).
 
-<a name="implicit-buffer-acquires"></a>**4.** [**Implicit DMA-BUF fence deferral**](https://github.com/KogasaPls/wlroots/commit/da1c603da0cc7db3de79fc47dd3ee8192cb7a12f) · *Change*\
+<a name="implicit-buffer-acquires"></a>**4.** [**Implicit DMA-BUF fence deferral**](https://github.com/KogasaPls/wlroots/commit/eba94823334ab6fd1e9b0d9981e49466d429bf32) · *Change*\
 When a DMA-BUF has no explicit acquire point, wlroots keeps the previous frame on screen until the implicit fences signal. If inspection, wait setup or the wait itself fails, wlroots discards an independent attachment. For a synchronized update, the same failure can disconnect the client with an implementation error. Kernels without sync-file export skip implicit deferral. Requires patch [3](#explicit-buffer-acquires).
 
-<a name="renderer-owned-fences"></a>**5.** [**Renderer fence exclusion**](https://github.com/KogasaPls/wlroots/commit/379317d8a3f6d5c4b7a82568cac20fd9286081c7) · *Fix*\
+<a name="renderer-owned-fences"></a>**5.** [**Renderer fence exclusion**](https://github.com/KogasaPls/wlroots/commit/50df505c276fe3c50fbeb1fdccc3ba3b9e2c0209) · *Fix*\
 Skips the implicit wait when the only pending fence on a client DMA-BUF came from the compositor’s previous render pass. Only the Vulkan renderer supplies its fence through the new `wlr_renderer_impl.get_submit_sync_file` hook. Requires patch [4](#implicit-buffer-acquires).
 
 ## Output updates
@@ -44,28 +44,28 @@ Skips the implicit wait when the only pending fence on a client DMA-BUF came fro
 <a name="scene-updates"></a>
 ### Scene damage
 
-<a name="scene-content-changes"></a>**6.** [**Scene-content query**](https://github.com/KogasaPls/wlroots/commit/95cb7e7555b8864a15c3fdccd767938748e4a9f5) · *Feature*\
+<a name="scene-content-changes"></a>**6.** [**Scene-content query**](https://github.com/KogasaPls/wlroots/commit/34ba0d6e76c42e5c3e97d98e5cf55e9975bf0649) · *Feature*\
 Adds `wlr_scene_output_content_changed()` so Sway can distinguish a content frame from a cursor-only update during [VRR cursor pacing](sway.md#vrr-cursor-pacing). A scene gamma lookup table stays pending until applied. If a late commit restores an older hardware table, wlroots schedules a frame to reapply the current one.
 
-<a name="fractional-damage-bounds"></a>**10.** [**Fractional-scale damage clipping**](https://github.com/KogasaPls/wlroots/commit/a0336ecf51900acf0d0c7aec6e5b9ec141298479) · *Fix*\
+<a name="fractional-damage-bounds"></a>**10.** [**Fractional-scale damage clipping**](https://github.com/KogasaPls/wlroots/commit/96d616e5be156a70a83ecb0aaef1e1d012540dfa) · *Fix*\
 Clips filter padding to the drawn buffer. At fractional scale, recoloring a rectangle visible only on a neighboring output avoids a repaint on this one, even when rounding reaches its last pixel. Moving a rectangle or changing its opacity still repaints exposed content at the edge. Requires patch [8](#output-image-description).
 
 ### Output color
 
-<a name="output-image-description"></a>**8.** [**Output color-change notifications**](https://github.com/KogasaPls/wlroots/commit/33a41aadc2ba93c53bcc19e70c752687c2047718) · *Fix*\
+<a name="output-image-description"></a>**8.** [**Output color-change notifications**](https://github.com/KogasaPls/wlroots/commit/f576f73c661f8a494cb748b1e8237d4522695dbd) · *Fix*\
 Recomputes the preferred color image description for surfaces visible on an output when its color state changes in place. A fully covered parent can miss the update. [Gamescope follows the visible plane](gamescope.md#nested-connector-timing) so a child covering the window can supply the new preference.
 
 ### Hardware cursors
 
-<a name="disabled-cursor-plane"></a>**7.** [**Disabled cursor-plane omission**](https://github.com/KogasaPls/wlroots/commit/20cc1857fe178992836a462e19a345b064742049) · *Fix*\
+<a name="disabled-cursor-plane"></a>**7.** [**Disabled cursor-plane omission**](https://github.com/KogasaPls/wlroots/commit/7be984a674aac77e9f6fdedfd0d263e9122ec2a7) · *Fix*\
 Leaves an already-disabled DRM cursor plane out of non-modeset atomic commits while the cursor stays hidden, avoiding `-EBUSY` flip failures under adaptive sync on `amdgpu`.
 
-<a name="prescaled-cursor-buffer"></a>**9.** [**Pre-scaled cursor dimensions**](https://github.com/KogasaPls/wlroots/commit/0930f05a813e77af5cfb37d30a1c424834423745) · *Fix*\
+<a name="prescaled-cursor-buffer"></a>**9.** [**Pre-scaled cursor dimensions**](https://github.com/KogasaPls/wlroots/commit/c5fcff8d9abf44736e39fd5d11be890c43c48844) · *Fix*\
 At fractional scale, keeps a full cursor buffer at its pixel size when both viewport dimensions match the nearest logical sizes. At 1.5×, a 64×64-pixel cursor with a 43×43 logical viewport then fits a 64×64 hardware cursor plane. A cropped source or a different requested size keeps its viewport scaling.
 
 ## Client compatibility
 
-<a name="xdg-foreign-dead-handle"></a>**11.** [**Non-toplevel surface export**](https://github.com/KogasaPls/wlroots/commit/96974fe2ed84d27a457c013ab878a3d4df43ae8b) · *Change*\
+<a name="xdg-foreign-dead-handle"></a>**11.** [**Non-toplevel surface export**](https://github.com/KogasaPls/wlroots/commit/70aa31491e86d2629685b09971902e230fd3e800) · *Change*\
 Answers an `xdg-foreign` export of a surface that is not an `xdg_toplevel`, such as a layer surface, with a handle that names nothing. Upstream follows the protocol and disconnects the client with a fatal error, which closes an application that exports an overlay surface as the parent window of a portal request. The client stays connected, and importing the handle reports `destroyed` at once. Passing a child that is not a toplevel to `set_parent_of` remains an error.
 
 ## Reference
@@ -89,5 +89,5 @@ Answers an `xdg-foreign` export of a surface that is not an `xdg_toplevel`, such
 Each “Requires” list names direct patch prerequisites. A patch can depend on another patch’s code or need its edits to apply the diff cleanly. Apply a patch with its listed prerequisites and their prerequisites.
 
 - [Full patch series](https://github.com/KogasaPls/wlroots/tree/patched/full-stack)
-- [Cataloged revision](https://github.com/KogasaPls/wlroots/tree/96974fe2ed84d27a457c013ab878a3d4df43ae8b)
-- [Upstream base](https://gitlab.freedesktop.org/wlroots/wlroots/-/commit/e80d121ff070bd7337efc02ddbd138a989b71ab8)
+- [Cataloged revision](https://github.com/KogasaPls/wlroots/tree/70aa31491e86d2629685b09971902e230fd3e800)
+- [Upstream base](https://gitlab.freedesktop.org/wlroots/wlroots/-/commit/7fc0a1069adbe95246dbabda8700ea6f708cc506)

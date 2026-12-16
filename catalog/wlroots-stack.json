@@ -1,18 +1,18 @@
 {
-  "base": "e80d121ff070bd7337efc02ddbd138a989b71ab8",
-  "tip": "96974fe2ed84d27a457c013ab878a3d4df43ae8b",
+  "base": "7fc0a1069adbe95246dbabda8700ea6f708cc506",
+  "tip": "70aa31491e86d2629685b09971902e230fd3e800",
   "patches": [
     {
       "name": "environment-flag-defaults",
-      "commit": "1812523ec520114babcbbb597f943dae4ca8670f"
+      "commit": "c6f7f8cc6ba79569ad18cb425228b94b5efbbf6c"
     },
     {
       "name": "committed-sync-points",
-      "commit": "92d4461b4e3b1567e1c15652eca68ef6b312fcb2"
+      "commit": "2b56896848c3eb1b5cc11a358d6de99e17591faf"
     },
     {
       "name": "explicit-buffer-acquires",
-      "commit": "cf40f98e038d45b0a95566635827d0e27b5b87b2",
+      "commit": "b6a75e93012bdad30afd5d0cd6dcb366583c54f5",
       "depends": [
         "environment-flag-defaults",
         "committed-sync-points"
@@ -23,44 +23,44 @@
     },
     {
       "name": "implicit-buffer-acquires",
-      "commit": "da1c603da0cc7db3de79fc47dd3ee8192cb7a12f",
+      "commit": "eba94823334ab6fd1e9b0d9981e49466d429bf32",
       "depends": [
         "explicit-buffer-acquires"
       ]
     },
     {
       "name": "renderer-owned-fences",
-      "commit": "379317d8a3f6d5c4b7a82568cac20fd9286081c7",
+      "commit": "50df505c276fe3c50fbeb1fdccc3ba3b9e2c0209",
       "depends": [
         "implicit-buffer-acquires"
       ]
     },
     {
       "name": "scene-content-changes",
-      "commit": "95cb7e7555b8864a15c3fdccd767938748e4a9f5"
+      "commit": "34ba0d6e76c42e5c3e97d98e5cf55e9975bf0649"
     },
     {
       "name": "disabled-cursor-plane",
-      "commit": "20cc1857fe178992836a462e19a345b064742049"
+      "commit": "7be984a674aac77e9f6fdedfd0d263e9122ec2a7"
     },
     {
       "name": "output-image-description",
-      "commit": "33a41aadc2ba93c53bcc19e70c752687c2047718"
+      "commit": "f576f73c661f8a494cb748b1e8237d4522695dbd"
     },
     {
       "name": "prescaled-cursor-buffer",
-      "commit": "0930f05a813e77af5cfb37d30a1c424834423745"
+      "commit": "c5fcff8d9abf44736e39fd5d11be890c43c48844"
     },
     {
       "name": "fractional-damage-bounds",
-      "commit": "a0336ecf51900acf0d0c7aec6e5b9ec141298479",
+      "commit": "96d616e5be156a70a83ecb0aaef1e1d012540dfa",
       "depends": [
         "output-image-description"
       ]
     },
     {
       "name": "xdg-foreign-dead-handle",
-      "commit": "96974fe2ed84d27a457c013ab878a3d4df43ae8b"
+      "commit": "70aa31491e86d2629685b09971902e230fd3e800"
     }
   ]
 }
