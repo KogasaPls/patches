@@ -197,5 +197,12 @@ title = "Policy and headless session tests in Meson"
 summary = "Runs the adaptive-sync policy test without starting a compositor. The policy test and fullscreen-damage logger use the wlroots dependency selected when Meson configured Sway. `meson test` also runs two headless session tests for adaptive sync and fullscreen damage, skipping each when its prerequisites are missing."
 topic = true
 
+[patch.libinput-tap-map-lrn]
+group = "build-and-tests"
+type = "fix"
+title = "libinput 1.33 tap map"
+summary = "Lets Sway build against libinput 1.33, whose new `lrn` tap button map otherwise fails Sway’s strict switch warnings. With libinput 1.33, `tap_button_map lrn` maps one and two finger taps to left and right click and makes a three finger tap send no button, and IPC reports the map as `lrn`. Older libinput builds as before."
+topic = true
+
 [retired.commit-timing]
 summary = "Advertised `wp_commit_timing_manager_v1` so clients could set the earliest presentation time for a surface update. The stack retired the global because none of its clients set a commit timestamp. The patch is on [`archive/commit-timing-pacing`](https://github.com/KogasaPls/sway/tree/archive/commit-timing-pacing)."
