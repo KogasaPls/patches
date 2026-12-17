@@ -1,198 +1,198 @@
 {
-  "base": "0a3874ee40adda1e55e153d0b05325dcfbedc9c0",
-  "tip": "afa06834000b835b7db2faff80a35de0f03b950b",
+  "base": "dc889a393153318d31260e3886e97aa1baf37df8",
+  "tip": "5054b0d0fdf5499c71143b63ee78f3d9cc524fff",
   "patches": [
     {
       "name": "patch-tests",
-      "commit": "86357d23ee1c4fcb81d4cadaca5a283ffba9ae2f",
+      "commit": "613f362e0c736625307147d94102f67e7413061d",
       "kind": "build",
-      "topic": "bccc380cff1c20312417c67fa805760bea0b07c6"
+      "topic": "eb5797b88a25573afae9629e47cd0f5216f41088"
     },
     {
       "name": "rendervulkan-private-booleans",
-      "commit": "a35033002baf69dce9830c620da0518b508f0ef9",
+      "commit": "3c9ecf1bfafb5af4612e4400affa856212a9faa3",
       "kind": "fix",
-      "topic": "6a3647478aaa2200794987a11d3b6f694cdbe97b"
+      "topic": "dbfa00e14ba64cc7284c6349947d510138a72117"
     },
     {
       "name": "held-button-focus",
-      "commit": "ad0df95202032ddc44bdd5d6efded7183d964693",
+      "commit": "0591a4c9fdef9d7b78675c28964ade994b5d99e0",
       "kind": "fix",
-      "topic": "7d224d21a597dfaa680ba787cfd7ff2d85463131"
+      "topic": "ed8a4d2abdff4467ae26431e6738ff48ad41f069"
     },
     {
       "name": "confine-region",
-      "commit": "5c1aa950ecb6a3769b0683264490858d9560e50a",
+      "commit": "30b4e3d5bdd44e77544ba5a83bb7a83acfb9c5be",
       "kind": "fix",
       "depends": [
         "patch-tests"
       ],
-      "topic": "909ea53bb61e025e7ac1c3dc4fd33ce9b27a9acb"
+      "topic": "0ef6fa235a1232864c4ad1ae4128117932bffbbf"
     },
     {
       "name": "presentation-feedback-cancel",
-      "commit": "9ee6a1aaa19400e9c8327c2349cc4e8b525f6732",
+      "commit": "6eb98f8274e21cbd4b20913fcac423afdb2adfd7",
       "kind": "fix",
-      "topic": "e928d1978daf19986e1c56003996e46689744a3e"
+      "topic": "c6ec469956f32a0b38cfa233ff3a9fdbf609f6f2"
     },
     {
       "name": "modifier-forwarding",
-      "commit": "35488ea1ee985f05453d4603d22f8d932119ba76",
+      "commit": "94fdca94fecc463f43f46b21ffce0dd251bf2321",
       "kind": "fix",
       "depends": [
         "patch-tests"
       ],
-      "topic": "8938d33ba4bde47da3b8306db8ed0294d280429d"
+      "topic": "e3d31b4a1efb6110d0e2e5770a3015296c14b3fe"
     },
     {
       "name": "format32-long",
-      "commit": "a74449db08cef9054900a2cfa2141fc8d20ff968",
+      "commit": "f5cdcf81f2b0b08923d57fd83c09548eb895f9cd",
       "kind": "fix",
-      "topic": "b1342669dde3e20ddcaa0b9bfc508f8994326e5d"
+      "topic": "229b497fb320f2a20b6770d82c608ed394ec256c"
     },
     {
       "name": "fullscreen-null-connector",
-      "commit": "6d2bd28ffd194bba28e5aae3b0828748ab0e664c",
+      "commit": "d1547f441cc314fa78273741b847a7c3c195ca42",
       "kind": "fix",
-      "topic": "a4756f60e450257a22a6c535c7a467fcfe936f33"
+      "topic": "a0b0755ae071a160f1909cb5655961f6b4e00221"
     },
     {
       "name": "fast-math-scope",
-      "commit": "468ee61b5a9e453ce1d4612e7304a2b92e162928",
+      "commit": "d47e3153deade02b43ca21701bfd85f4b05fc9a9",
       "kind": "fix",
-      "topic": "8857c31f54df8cd4fda3e3a573f184411ef6a43d"
+      "topic": "a98acb982cad02c03bad20e9841c0f408032ea18"
     },
     {
       "name": "icon-validation",
-      "commit": "d66473ca33b62906b3d95d2f2eb241f7251fee0b",
+      "commit": "75dcdfba529a7034de30bed2dc72c1634f130bb4",
       "kind": "fix",
       "depends": [
         "patch-tests"
       ],
-      "topic": "157c07e23106d4e4fbcf1b03ac93ef5e3d5bb4dc"
+      "topic": "e65a20b479b962c8929e9dea2a59257023e578c1"
     },
     {
       "name": "net-wm-state-validation",
-      "commit": "f897d283c9778a00a41f269827b75370a5b68538",
+      "commit": "9367a4773b2ad76aa88a7424018000a4038e2f25",
       "kind": "fix",
       "depends": [
         "patch-tests"
       ],
-      "topic": "131de7beb13785a62ff709d3da09dc7a6485f488"
+      "topic": "e816844c92a792961a84a2b7b47fd9e8983aa1f3"
     },
     {
       "name": "atomic-output-globals",
-      "commit": "1dc7514a25bfde5d2af8faa4b688f19d18fba4cb",
+      "commit": "b18e41632297329267e8b3c083404929927ad8e1",
       "kind": "fix",
       "depends": [
         "patch-tests"
       ],
-      "topic": "37ce0aba38b3b6e91080f2bd8a59c6ee6c91f716"
+      "topic": "9956645c006e51c091b72db32fde465c30d4d927"
     },
     {
       "name": "null-fb-present",
-      "commit": "0c82111f7dc37e09ce57e0d4c5f968697adb900a",
+      "commit": "65f7180fdb4b39282b8a172f3a69ab86cb34d669",
       "kind": "fix",
-      "topic": "355f887e0bf069343ba8a1e84b4a31f931d53c01"
+      "topic": "a32c9234d871588094fd1ba1ecad5763c0bc3213"
     },
     {
       "name": "subsurface-scale",
-      "commit": "761ebf73794f2cf6d9c2256f7fbe667ee1a65cbc",
+      "commit": "c5b5accf0bf07758e88bb7a351f1cf97be2aa8cc",
       "kind": "fix",
       "depends": [
         "patch-tests"
       ],
-      "topic": "c37175a64a778c76585ce4208f09612f6d60f519"
+      "topic": "c651b3cffd88aa63fe6c80394363cdb3cb6a39a4"
     },
     {
       "name": "image-description-leak",
-      "commit": "475c9c96622db1fe067f73a0b58371c80d3b0466",
+      "commit": "bac9da45f9a5a218c0919872e47a6c85b2e862cf",
       "kind": "fix",
-      "topic": "ef35b389e0eb6627a3bc0bce551e4845ae15c80b"
+      "topic": "5c447f4947c7772a4a4c034747546c6c7d2027f4"
     },
     {
       "name": "image-description-ready",
-      "commit": "9da87543aa05532237db7ef323ae705c5ead77b6",
+      "commit": "f661566b13c3026a10c6b5db40002524df660605",
       "kind": "fix",
-      "topic": "22f287431f4e2e18d7e6cc6693ac82ca14c82577"
+      "topic": "ab104d63a2124a3058e92ee74654014296136aa6"
     },
     {
       "name": "pipewire-capture-pacing",
-      "commit": "ad46f06612f0a75f74977c070cb2397962732e2f",
+      "commit": "4cd7e469c157b324db5a0e0dc8bf247e020fc096",
       "kind": "fix",
       "depends": [
         "patch-tests"
       ],
-      "topic": "c255d15260302b4f74557092a8f59aa9decf985c"
+      "topic": "10d1b952e26be090048d968ed8f3a63cf651f1ca"
     },
     {
       "name": "wayland-client-buffer",
-      "commit": "99706ed734f91bd95ae65f998f33e52e12dc807d",
+      "commit": "d8a979c5996ee12825b3f908e7dd9ea55318ddea",
       "kind": "fix",
-      "line": 2080,
-      "topic": "334efd3a17dd09aefa75dc051faccb687e1f719b"
+      "line": 2091,
+      "topic": "b93ca3a3201568f1b90ab44c6d9c5b0080ffebff"
     },
     {
       "name": "modifier-max-extent",
-      "commit": "3594b32386b841458e1df4d7fbf50d7dff73f59e",
+      "commit": "368f9ff461a7953510ea805c36625c4f46810a81",
       "kind": "fix",
       "line": 2311,
-      "topic": "627b29a24c40712b4dee58867952fa7c235ef1eb"
+      "topic": "c7eb8781bec3a1ffdc4e9f5b2198f6c7acf9464a"
     },
     {
       "name": "ewmh-maximize-desktop",
-      "commit": "cd549cf4a1ee78bc6f613ad8869235b22cef0527",
+      "commit": "d301757267100ac639b0bb6818640cfca85a435e",
       "kind": "compat",
-      "topic": "a3289d5583f8da2db96eccc9c000e772a0ae9eeb"
+      "topic": "08427bbf80ac38dd554a07df62d1a2bef89f6a53"
     },
     {
       "name": "cursor-surface-scale",
-      "commit": "38433e0e57d6101b7c2f6fee482ac6874ed05e35",
+      "commit": "4a17acada4aa0f38ce680cf5fe5017f5f2850069",
       "kind": "nested",
       "depends": [
         "subsurface-scale"
       ],
-      "topic": "308340c50a2782817d3dd66c3737df17a767485b"
+      "topic": "9039698423586a817d4a3e31aa7b7fce25258a03"
     },
     {
       "name": "pipewire-reconnect",
-      "commit": "80048f33aca7a0970cd3ae57823d9e739e9abfb0",
+      "commit": "42f7125c361311bdfc11ec34074feaa54cb9286d",
       "kind": "fix",
       "depends": [
         "pipewire-capture-pacing"
       ],
-      "topic": "3323394ac25d9931b06945fd6219a4a3a4b7e944"
+      "topic": "faec923982b96d1e3cec43914a880e1683b23ac3"
     },
     {
       "name": "pipewire-failed-buffers",
-      "commit": "1e2e93871c3b1fe62ab9594bdc940edef698f8b2",
+      "commit": "8edab2a861402fdc882c5bf0cb8233193f4519fb",
       "kind": "fix",
       "depends": [
         "pipewire-reconnect"
       ],
-      "topic": "41850da66313ffa7753acebebe462897405fcaac"
+      "topic": "807b335b639472932d5d892a89ebab826d765d30"
     },
     {
       "name": "pipewire-shutdown",
-      "commit": "86dfcd6cff335198362b1868c6323cbdc04fb215",
+      "commit": "203ba74bcf693a32f8be6a951e5adfef5c48406b",
       "kind": "fix",
       "depends": [
         "pipewire-reconnect"
       ],
-      "topic": "1e34eec5b36d8cee935fd7e17b512907002454e0"
+      "topic": "e050f365de2711d1be7932040d38b6f78192a3df"
     },
     {
       "name": "proc-stat-parse",
-      "commit": "1ee4733f1ebda534d56bd91b860ab65105ff1a4c",
+      "commit": "50b107cc5862c8e0ca9ba7d61c29c8e5a982ec48",
       "kind": "fix",
       "depends": [
         "patch-tests"
       ],
-      "topic": "d16d7ba5bedf45a087d683150238f4c0ce3c588b"
+      "topic": "3672f627b202b3327636620e861688205f483c1f"
     },
     {
       "name": "ordered-shutdown",
-      "commit": "a517728dd52e9ea8b78b4e169aee539326ff327c",
+      "commit": "60f8b5aa63cb031f03389a0ea2819ccdb90ce22b",
       "kind": "fix",
       "depends": [
         "patch-tests",
@@ -201,81 +201,81 @@
       "switches": [
         "shutdown_grace_period_ms=<ms>"
       ],
-      "topic": "29e3723e06864dd12d35cc7ff7138d1adaa9cf7e"
+      "topic": "b1366f69bcd9f8ea3c98b4bb95d26b3767efcd19"
     },
     {
       "name": "wayland-error-shutdown",
-      "commit": "4eb8bb26496fb152a6dd5310de24a91d4ea60f0c",
+      "commit": "e41f7b85fff2d4670ddb563c89aa3542697127c8",
       "kind": "nested",
       "depends": [
         "ordered-shutdown"
       ],
-      "topic": "2bf12160c7222b09048cc17d4bc9bc2c347c41c7"
+      "topic": "29c5b316253ecff5473c4836dbb2ea96b414ae81"
     },
     {
       "name": "wsi-flagged-queues",
-      "commit": "7ca75c4283cf10062a47e95146c4298d6255e3c6",
+      "commit": "fc8264cb4e40745d4d85c347bcabdd98460eec4c",
       "kind": "fix",
-      "topic": "99e77082b3cf6ddcaa8068149b9bc0f7f1da1e90"
+      "topic": "e7b8e9678f8061082a35bd5b38d51dfb88c1061d"
     },
     {
       "name": "adaptive-sync-fifo-cap",
-      "commit": "ac8c2a3de6c8ae64382b1afee4faa58409116c27",
+      "commit": "a38a064754e60b62ae8da10b987a5259d0dbbe98",
       "kind": "fix",
       "depends": [
         "patch-tests"
       ],
-      "topic": "6d65932fc8e33cfe378a6fa988fd514c3d1bf424"
+      "topic": "c847da967732fea09fa17dd469592de5347eb196"
     },
     {
       "name": "adaptive-sync-presentation-feedback",
-      "commit": "cf51782df61a16d319b6524ad1734a08078cf510",
+      "commit": "47fd2697170813fba621bedef65f1e1784ff05e9",
       "kind": "fix",
-      "line": 8870,
-      "topic": "f6a7c72520310e8f6d528f50199c4b3b9a668045"
+      "line": 8874,
+      "topic": "a52efaf96038ca9f9000182608e3d0457bb1d72d"
     },
     {
       "name": "child-framebuffer-lock",
-      "commit": "54065faa4bb4be96e2d1fb94e460c1c8c6898da4",
+      "commit": "b61fdac811e32b742e21a4127639e0f9b346b5ab",
       "kind": "fix",
       "line": 84,
-      "topic": "91b35e4e0b043a53fbb72d3750d42671d51a60f9"
+      "topic": "7dcba8864d768e6c02ee88908a8d9bd29d8d9a42"
     },
     {
       "name": "capture-acquire-wait",
-      "commit": "c3209b2b6dc2c123d67b847fad44a9134cc9333a",
+      "commit": "d0375a225d6963b6b7c5927e81afeb32bfb5b11c",
       "kind": "fix",
-      "topic": "1026d7abacfee2ae78e2c6eb089074c87638a1a5"
+      "topic": "0d9cb760d1db80eea84f744ac7b483e5f71085b1"
     },
     {
       "name": "pipewire-child-commits",
-      "commit": "6642eea4fa9da826863a6d7bae2ce6816a4c0860",
+      "commit": "1e54cda12aeb2f6c601183240906b29c2c0eb0ec",
       "kind": "fix",
       "depends": [
         "pipewire-reconnect",
         "capture-acquire-wait"
       ],
-      "topic": "5d77d13b8ff30e1c07669ddb628e30b3e2e51224"
+      "topic": "15b6e766fa47e2fe40157f8924b8b76055f8e881"
     },
     {
       "name": "adaptive-sync-launch-tag",
-      "commit": "fa76e14d2f6374579cb16b9489e60b982124d0eb",
+      "commit": "9780c2b18f885a6eeabaa13571efa282eec16577",
       "kind": "nested",
       "switches": [
         "--adaptive-sync"
       ],
       "line": 1881,
-      "topic": "3eec1ffb88e65f99d657c86995a65683f7c8f873"
+      "topic": "2e6025b1ebcbb613ff8efa5af0434cd8548408b9"
     },
     {
       "name": "source-frame-present-timing",
-      "commit": "f62a357b6fc87c8e071280ca1ab5be043ce7ca51",
+      "commit": "df21101edc99226397eb25fcc0a4786ba829ce37",
       "kind": "feature",
-      "topic": "757e0d2cd8214ab38875601c1da1102fa4600ba3"
+      "topic": "1deced983b9273102ba9f85ce35cf5e8855bcffc"
     },
     {
       "name": "color-manager-gate",
-      "commit": "37fac5019aefa27b2e9d2478af59260d627359ab",
+      "commit": "c8cd2143eb39feaf2b91f49629853693daf3e08c",
       "kind": "nested",
       "depends": [
         "patch-tests",
@@ -283,17 +283,17 @@
         "image-description-ready",
         "cursor-surface-scale"
       ],
-      "topic": "3555e9103147d4af88df70e627eb4666db3c4966"
+      "topic": "d0db81e5b7147f5ece724f405bd94aed92a17465"
     },
     {
       "name": "content-driven-hdr",
-      "commit": "54ef496c10924a19bd769706fdc47c4aeb0c3bbe",
+      "commit": "5db684979742624d645cce24aec8410aa287c2a6",
       "kind": "nested",
-      "topic": "34b242aa091daf604e483b9c566876aaf52b71d0"
+      "topic": "b4692c03c1a1d38b5673fcabaaa71bd745d81dd8"
     },
     {
       "name": "track-app-size",
-      "commit": "9a6ea7589321bf25d1e2f968922ef329e5e74836",
+      "commit": "5cc24d8f29699d5a04128aa42b6242ec39be9002",
       "kind": "feature",
       "depends": [
         "patch-tests",
@@ -305,11 +305,11 @@
         "--track-app-size",
         "track_app_size_debug=1"
       ],
-      "topic": "e9d9f878d926c80a4f679c1da2d7dcc9f3a22345"
+      "topic": "a5d8da1400d52b2d09840f8e2a6cd81d01897009"
     },
     {
       "name": "output-ring-gate",
-      "commit": "91fefa5c4cd73e0b2af1faaadc7b0dd67fc8381b",
+      "commit": "9166acfc0ba4293a4d0772c1e93af393cd0222f1",
       "kind": "nested",
       "depends": [
         "subsurface-scale",
@@ -320,20 +320,20 @@
       "switches": [
         "wayland_output_ring_backpressure=0"
       ],
-      "topic": "2c19376330d1049f6469f32d3f8a123ce237616d"
+      "topic": "562f4682250468bed487a033ae108484f008766a"
     },
     {
       "name": "keep-toplevel-mapped",
-      "commit": "a75c289199b8b68479d935d764e3e1fe517c4d8c",
+      "commit": "9d79bdfa3e3b1bbcf3d663df6e1db07ca1986c1b",
       "kind": "nested",
       "depends": [
         "track-app-size"
       ],
-      "topic": "c627026243f13ada6d94ae60ba9c7ce96cc734ca"
+      "topic": "4dffc9c1bd6df29a3f3c5a38824b2a2798d85baf"
     },
     {
       "name": "exit-when-empty",
-      "commit": "1efc05df89d1ac665bc93809a41c7e48a29500bf",
+      "commit": "4f94d8e8a4290072895f9150ffc30cc1b97389f9",
       "kind": "feature",
       "depends": [
         "patch-tests",
@@ -344,11 +344,11 @@
       "switches": [
         "--exit-when-empty[=seconds]"
       ],
-      "topic": "56b3785318fa314023a666bc166873fed97ea7e1"
+      "topic": "f184e4fa309163306fd9ddaaeb21191d39a8c8e5"
     },
     {
       "name": "tearing-hints",
-      "commit": "85c9eb0853cc60f618611138f4c07c609fe96c80",
+      "commit": "db4a24054a9b4b3f0b28b9e464bee522066f0ef3",
       "kind": "nested",
       "depends": [
         "source-frame-present-timing",
@@ -357,20 +357,20 @@
         "track-app-size",
         "adaptive-sync-launch-tag"
       ],
-      "topic": "33e89d38f66525fe51bdd9cdc1bae8845a89993f"
+      "topic": "a96930306bde2d240c99a91f7f8af86b9b219014"
     },
     {
       "name": "content-type",
-      "commit": "97057753cc117374e0905a99cb9df69afc6c89cb",
+      "commit": "389d4ec4127406503cc442dfe45e939f65605652",
       "kind": "nested",
       "depends": [
         "tearing-hints"
       ],
-      "topic": "76c2f1c37dd269e882745ef43667ef08af133189"
+      "topic": "62ccf4e652df5105e0d10662119025b854509679"
     },
     {
       "name": "pointer-focus-churn",
-      "commit": "abfa1f45a702633001c5e855edbe1f07052b3025",
+      "commit": "2d890e169d4dd6601886e83b72812d20b8d05ae1",
       "kind": "nested",
       "depends": [
         "held-button-focus",
@@ -379,22 +379,22 @@
         "output-ring-gate",
         "content-type"
       ],
-      "topic": "034c66634a37bc0518678daa8619a02677f6d98f"
+      "topic": "c71d9dd4fd9fb96cdc71cfea088fe4baeb381c48"
     },
     {
       "name": "host-selection-sync",
-      "commit": "a121eccb809e8d93b62c7a8be1e67cf08d15d29e",
+      "commit": "dcf249d095a335874fec715d5827505b81544aa3",
       "kind": "nested",
       "depends": [
         "patch-tests",
         "content-type",
         "adaptive-sync-launch-tag"
       ],
-      "topic": "7fa92378afdbf950d4af8f03e6cb107074a10f1d"
+      "topic": "db3e1238da13011c315242f257a312f81360fa6c"
     },
     {
       "name": "host-xtest-mouse",
-      "commit": "bff841f4c569f00e949f1a98c747cd1ad67da49c",
+      "commit": "8d78ec99338aaf9518f655deded5c27717d92256",
       "kind": "nested",
       "depends": [
         "patch-tests",
@@ -406,11 +406,11 @@
       "switches": [
         "GAMESCOPE_WAYLAND_XTEST_MOUSE=1"
       ],
-      "topic": "ccdb00c261cc8f7317f4a0c425538111317b6d53"
+      "topic": "6e5c16ba69f734c2e06ed41cbad72fa1c62da890"
     },
     {
       "name": "pipewire-capture-limits",
-      "commit": "9df384d0fddc06d054e163e9853ffa793d758f04",
+      "commit": "dc44a3dd76e0bd2f094b000c99118f288b8605f8",
       "kind": "feature",
       "depends": [
         "pipewire-capture-pacing",
@@ -422,11 +422,11 @@
         "--pipewire-capture-size WIDTHxHEIGHT",
         "--pipewire-capture-fps FPS"
       ],
-      "topic": "1dc8635a57583a27f3d5e3cb1fd30ce645b6aad7"
+      "topic": "b0b7dcad62f297d2b46b0935d1f38cdf752a075d"
     },
     {
       "name": "pipewire-device-local",
-      "commit": "6010bd1198ee0d136dbeeb447363d21c3ad9706e",
+      "commit": "c3492bb575ed72e42c2f1a81d3a22f42b5a62153",
       "kind": "feature",
       "depends": [
         "pipewire-failed-buffers",
@@ -436,20 +436,20 @@
         "gamescope_pipewire_device_local=1",
         "pipewire_device_local"
       ],
-      "topic": "268f75416784a5e58ce6fb2064e4b418df7aebff"
+      "topic": "6d14040edb288fdc0b3d7932980f2213f4681bdc"
     },
     {
       "name": "pipewire-async-capture",
-      "commit": "98e354d1ef8dd799bf236aa89ab232a288048182",
+      "commit": "59a839cfbeb9cdf9319ed13ad58506b6c6a788af",
       "kind": "feature",
       "depends": [
         "pipewire-capture-limits"
       ],
-      "topic": "7a4f4fca7a8bd4db6992222ce97e74c7721b227f"
+      "topic": "1c9c5a6dda0c62b37b64b4b9e876ac5d3b94c5d3"
     },
     {
       "name": "hdr-offer-from-host",
-      "commit": "121679aeef730c57c5a73f2e71e06c585e2a6972",
+      "commit": "97a6e90c6bab8e129dc699a14559bd8cd467c26e",
       "kind": "nested",
       "depends": [
         "patch-tests",
@@ -457,11 +457,11 @@
         "color-manager-gate",
         "content-driven-hdr"
       ],
-      "topic": "660a2916ee910f537a9b4832042bc7bd57f99243"
+      "topic": "0e572bc9b83285591b245e467bacd31f7d41e248"
     },
     {
       "name": "capture-tonemap",
-      "commit": "adae51b79339cf44f8be6e3403d2e02ce8474911",
+      "commit": "bc7814a387640314b7577f8ccaa3d178412af8f8",
       "kind": "feature",
       "depends": [
         "patch-tests",
@@ -475,11 +475,11 @@
         "capture_hdr_peak_nits",
         "capture_tonemap_operator"
       ],
-      "topic": "cb4759dd868be1389c5cc372fc3cd4ff42a44d74"
+      "topic": "1d95c7604d9f1a7fcc64e308c3320be51c56ba41"
     },
     {
       "name": "nested-scanout-feedback",
-      "commit": "8c8b60e7b54c3b57047184d669c9a6e6d2e7a71c",
+      "commit": "f680386e330583d63da31cdf97a5845132c50b38",
       "kind": "nested",
       "depends": [
         "confine-region",
@@ -487,20 +487,20 @@
         "patch-tests",
         "pointer-focus-churn"
       ],
-      "topic": "9be6a4738233b0e58d467c595ebf6d24c820a37a"
+      "topic": "06356e14f0ac929961c2a084b61a7258cd8a6006"
     },
     {
       "name": "nested-feedback-content-plane",
-      "commit": "8e0b741d7564dd0ebd48d668eeeee6b89e959ea7",
+      "commit": "7c35aa87775fdd3beaf631a84dbb17e8cdcdcd13",
       "kind": "nested",
       "depends": [
         "pointer-focus-churn"
       ],
-      "topic": "396cfad72e4abec68afeac3263991c22483b5d80"
+      "topic": "68d6e300446289972d54d1da34d55a1300c4a795"
     },
     {
       "name": "host-cursor-forced-grab",
-      "commit": "ebc3fd9a23c11d2eb728af0366645e3e5c29e669",
+      "commit": "94878965f08a6c0ccf9e5c65d4e029a938ff674f",
       "kind": "nested",
       "depends": [
         "confine-region",
@@ -512,11 +512,11 @@
       "switches": [
         "--force-grab-cursor"
       ],
-      "topic": "d7a65c03e66e14a081758b429c6433d2594eb74e"
+      "topic": "622d99deeb219533ee7072a6f22c3b6272b6fa4e"
     },
     {
       "name": "nested-producer-targets",
-      "commit": "4a8990790b51862b37efe35627c38e5e6328e70d",
+      "commit": "0f653aaa5dcd8f3c2f4376887199f6ba7e083518",
       "kind": "nested",
       "depends": [
         "adaptive-sync-fifo-cap",
@@ -525,11 +525,11 @@
         "host-selection-sync"
       ],
       "line": 57,
-      "topic": "dc2c1847ec379827a67916085b8d216e1c7c656a"
+      "topic": "9af567241b84e63764fcb9f40d0a7da1f1286d0b"
     },
     {
       "name": "nested-host-syncobj",
-      "commit": "04e9d552371df584f1bfc5923e0b6378cb1ef62e",
+      "commit": "b2f3e8873f9ce8b03270537e52f5331d21db05bf",
       "kind": "nested",
       "depends": [
         "keep-toplevel-mapped",
@@ -540,11 +540,11 @@
       "switches": [
         "wayland_explicit_sync"
       ],
-      "topic": "86a0dae2959026f3ecb89c83a51d1a063e897748"
+      "topic": "b9759ecc8f53f2f2271a6fbb013b54df5acd679b"
     },
     {
       "name": "nested-host-frame-log",
-      "commit": "59278dce406613df318d0d108c560d4f0ffa3bc0",
+      "commit": "6bdde42275e9a64d543a83e2c2f131907487ed8a",
       "kind": "nested",
       "depends": [
         "nested-host-syncobj",
@@ -554,95 +554,95 @@
         "GAMESCOPE_HOST_FRAME_LOG",
         "GAMESCOPE_GUEST_FRAME_LOG"
       ],
-      "topic": "5471db0bb271a957dafabce70d0cc049b99d4320"
+      "topic": "794fbc1496f89efa6c395edb3238de8e7091d7d1"
     },
     {
       "name": "nested-vrr-backpressure",
-      "commit": "55268f0687cda44238d6f053df54d26661ad5f5d",
+      "commit": "6065d7f7025bdb10781fbf252478621512aad418",
       "kind": "nested",
       "depends": [
         "nested-host-frame-log"
       ],
-      "topic": "18b90f5d6d8c257bbbc9a6f7c41306bb6e6edda2"
+      "topic": "80ee8a58d5365bd1718339740a774969fa289372"
     },
     {
       "name": "nested-connector-timing",
-      "commit": "f98e0419a0dcf59377ed90f1673090d34c17ed11",
+      "commit": "4d2ea8767fd3225b5ea7dc249387d19a4714401a",
       "kind": "nested",
       "depends": [
         "nested-vrr-backpressure",
         "pipewire-async-capture",
         "capture-tonemap"
       ],
-      "topic": "cf88e5b77053107abe17bf57cdb2ca3d85e78643"
+      "topic": "11791d71ee35a46f182cba29a824b66c8656b507"
     },
     {
       "name": "nested-child-presentation",
-      "commit": "3ef1ac3cb9b8dca7f9fcba5ab12a3ed0c3a4f318",
+      "commit": "def5270a4d0c49fcc1d0faae8054db74b5911cb4",
       "kind": "nested",
       "depends": [
         "nested-connector-timing"
       ],
-      "topic": "db97f776927b81f91c5135d988520f84f8fc460a"
+      "topic": "34434f401cab7f31eb519bd138139be395c2f4a0"
     },
     {
       "name": "host-pointer-confine",
-      "commit": "1374a58dce2625579a29b9af9c93c453ada0ed52",
+      "commit": "96f92eb4a203d73937843d5e16242066d486a84a",
       "kind": "nested",
       "depends": [
         "host-cursor-forced-grab",
         "nested-connector-timing",
         "patch-tests"
       ],
-      "topic": "b2a02966678250f4a1e3676cb4d276d595957ccc"
+      "topic": "4fe7bafa68e75b7b85b0597e95d8aecda68013a7"
     },
     {
       "name": "xwayland-constraint-client",
-      "commit": "2f4f9804f5043547409dda288b6f2ee49fa634ed",
+      "commit": "9bf8f08bb391d5e0d8a702f0befbcd706256d654",
       "kind": "compat",
       "depends": [
         "confine-region",
         "held-button-focus",
         "patch-tests"
       ],
-      "topic": "0934201c61d7d0517b668b2aa130449157f7a23f"
+      "topic": "0be047dbcdc44d3655fb2c998d7c63ec943f4e36"
     },
     {
       "name": "nested-plane-updates",
-      "commit": "6789aa61f7cf78f5f2b82ccb43bd037f1705e21e",
+      "commit": "3569b9adf436d1cc40506cae8200836f7f252079",
       "kind": "nested",
       "depends": [
         "nested-child-presentation"
       ],
-      "topic": "11e486071cb98d0486466c3d6a083d717a237b67"
+      "topic": "2ad57b414d6420071d157f7341bf421000607a21"
     },
     {
       "name": "child-frame-callbacks",
-      "commit": "12194cf7e99eb84fe8bbf96ff7f9ce91afb07e9e",
+      "commit": "f8fdd48f0077183935b8c767dd072c3cc7eee127",
       "kind": "nested",
       "depends": [
         "nested-child-presentation"
       ],
-      "topic": "ce8e1a3df8072dc07d471a216d2071f2fdd6e510"
+      "topic": "d6759a4273b6368872a0b71389cc0ff2ca40c533"
     },
     {
       "name": "refresh-image-reuse",
-      "commit": "d4bed4295a01e287e9b194d7ae684dfc289941b5",
+      "commit": "720af23bf561c740ef277d7e9ec9ec217a3dca2d",
       "kind": "nested",
       "depends": [
         "output-ring-gate",
         "hdr-offer-from-host"
       ],
-      "topic": "444158c3c961d7f95fd72c372aa90e2a180fffda"
+      "topic": "aac79084617e8960918a42174a6644c91c6f14ce"
     },
     {
       "name": "nested-composite-sync",
-      "commit": "afa06834000b835b7db2faff80a35de0f03b950b",
+      "commit": "5054b0d0fdf5499c71143b63ee78f3d9cc524fff",
       "kind": "nested",
       "depends": [
         "nested-plane-updates"
       ],
-      "topic": "ae50cb8b43bba34f027af95c4695e73c640165a3"
+      "topic": "bb8c3cf3acc44f05ba8fd0c67dc7b05e0a93ae7f"
     }
   ]
 }
