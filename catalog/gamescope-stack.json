@@ -1,6 +1,6 @@
 {
   "base": "87b52b06af91aaf5339264a437ea97f070793c7e",
-  "tip": "f4e69f817c880ca9c9566c74caac69219767132a",
+  "tip": "8353bf63d3a8fbc5cd5d20156a4e8714a4b884ba",
   "patches": [
     {
       "name": "patch-tests",
@@ -500,7 +500,7 @@
     },
     {
       "name": "host-cursor-forced-grab",
-      "commit": "d7f56087cdc23d95dcf1089ce25d733742df3869",
+      "commit": "bdb6e54aa05ae078f8b272478424aa68ae408ecf",
       "kind": "nested",
       "depends": [
         "confine-region",
@@ -512,11 +512,11 @@
       "switches": [
         "--force-grab-cursor"
       ],
-      "topic": "560342b37d8457596345fd35a46d8aae771c280f"
+      "topic": "7850e9e905ab50cc716f4eff169598bb7d3b6999"
     },
     {
       "name": "nested-producer-targets",
-      "commit": "3f0cfd21e2ce5838b5c3c4e09b21d22b250e5384",
+      "commit": "5653bb452869f39e59259bdcd4acdf0010233b77",
       "kind": "nested",
       "depends": [
         "adaptive-sync-fifo-cap",
@@ -529,7 +529,7 @@
     },
     {
       "name": "nested-host-syncobj",
-      "commit": "d515503f9caa84643dc88546a5f2ac27777e21ea",
+      "commit": "382629a25624547f178923d7bc12812b7ab7453e",
       "kind": "nested",
       "depends": [
         "keep-toplevel-mapped",
@@ -540,11 +540,11 @@
       "switches": [
         "wayland_explicit_sync"
       ],
-      "topic": "7f8e5b8961cbf1cffbb46d7b20465c286a539187"
+      "topic": "fb84080effeef40dd303929bb2072df1dc9eb5dd"
     },
     {
       "name": "nested-host-frame-log",
-      "commit": "51d7dabae45e936a15ee412c159f15919a5a29bb",
+      "commit": "db553f8e214f09b1ad97a39c1e841f057caf1d33",
       "kind": "nested",
       "depends": [
         "nested-host-syncobj",
@@ -554,51 +554,51 @@
         "GAMESCOPE_HOST_FRAME_LOG",
         "GAMESCOPE_GUEST_FRAME_LOG"
       ],
-      "topic": "d8a90e0c339440588e126fc25cbf3dcceb5fb2c9"
+      "topic": "5bf204317bcf815900f951e51d794408de622882"
     },
     {
       "name": "nested-vrr-backpressure",
-      "commit": "eeb1f432cc9e208413838be69a03f6021649f2e5",
+      "commit": "66afce3be425570d73a7e8f08675eb1e942964b1",
       "kind": "nested",
       "depends": [
         "nested-host-frame-log"
       ],
-      "topic": "0e4c558897a1a202d73046da7056dc94ff7c905e"
+      "topic": "878d7929e5725036671a50f8e5bf6db434bbfbef"
     },
     {
       "name": "nested-connector-timing",
-      "commit": "5623a521ed7e930709957d8a9932bbcb1ff09524",
+      "commit": "3c8698de4a5ef6fe99ae5815348a805cd22fe6dc",
       "kind": "nested",
       "depends": [
         "nested-vrr-backpressure",
         "pipewire-async-capture",
         "capture-tonemap"
       ],
-      "topic": "44d1ff0a0d461f8788f11e629a40e8438e32a906"
+      "topic": "7c65e0ded4e785bf166010fa4c17d1de2fe7d12b"
     },
     {
       "name": "nested-child-presentation",
-      "commit": "e313f28a984bdba061874a4796f78051b00c8c5b",
+      "commit": "c8a3c7095f6ae2484ae19c243385e22c9cf3898e",
       "kind": "nested",
       "depends": [
         "nested-connector-timing"
       ],
-      "topic": "059ae5e2b59368b00277fe6955a234f7b66f4b9c"
+      "topic": "8f3411be3939fa50a95bf3077b7848dcb18a7269"
     },
     {
       "name": "host-pointer-confine",
-      "commit": "3343964e3096b5f017849619e0e7efc4cc9d8c70",
+      "commit": "a879de3af85aeb3f9e015697ae68b6ce14350518",
       "kind": "nested",
       "depends": [
         "host-cursor-forced-grab",
         "nested-connector-timing",
         "patch-tests"
       ],
-      "topic": "a060396e5146d3430316fc3ac6f5794e08718074"
+      "topic": "156567cd3457b4020418f1b3c15a69c55643b358"
     },
     {
       "name": "xwayland-constraint-client",
-      "commit": "7384f8e3d5413421af6d8936f3fa2d5fe7bbb26b",
+      "commit": "8b06d6eabe112be718b665001eef7defb7aa51c9",
       "kind": "compat",
       "depends": [
         "confine-region",
@@ -609,25 +609,25 @@
     },
     {
       "name": "nested-plane-updates",
-      "commit": "d477fb2f56adc0a72b0ab564850d104ba8981be7",
+      "commit": "066436e11aea7090797ff8cefb1b3b11f68367c3",
       "kind": "nested",
       "depends": [
         "nested-child-presentation"
       ],
-      "topic": "9c9f7a18223935e3c5d540748465ba79552c2099"
+      "topic": "9ae1f800514d277615c16045811087a5640f4f28"
     },
     {
       "name": "child-frame-callbacks",
-      "commit": "d6ceb5e3a59c8c3bdcd815f20b6eb81001e09688",
+      "commit": "77bc152fd4e91fe0db37ca393790414070725d90",
       "kind": "nested",
       "depends": [
         "nested-child-presentation"
       ],
-      "topic": "8521b4c625226148715df63f1af97e4e948e0268"
+      "topic": "f173c160f0da394b113526071c61fd7bb3395968"
     },
     {
       "name": "refresh-image-reuse",
-      "commit": "163ee09971771901337bbf2f59a0dd23f40b47ad",
+      "commit": "8a836ad435516bb6d8add2fb06e7ec911482afa9",
       "kind": "nested",
       "depends": [
         "output-ring-gate",
@@ -637,12 +637,12 @@
     },
     {
       "name": "nested-composite-sync",
-      "commit": "f4e69f817c880ca9c9566c74caac69219767132a",
+      "commit": "8353bf63d3a8fbc5cd5d20156a4e8714a4b884ba",
       "kind": "nested",
       "depends": [
         "nested-plane-updates"
       ],
-      "topic": "312533682aa7e00096f91ec9c8889d6fad18eb42"
+      "topic": "9decff618749a9e64534f65d1d5bf9304eb3063b"
     }
   ]
 }
